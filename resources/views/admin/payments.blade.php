@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payments · Rush Fitness</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sidebar: #13201a;
+            --sidebar-active: #1d2f26;
+            --bg: #f3f4ef;
+            --card: #ffffff;
+            --line: #e6e8e1;
+            --ink: #0f1a14;
+            --muted: #4a544e;
+            --green: #1e7a3c;
+            --amber: #7a4a0a;
+            --red: #a3200f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Barlow', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            display: flex;
+            min-height: 100vh;
+        }
+        a { color: inherit; text-decoration: none; }
+        svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar);
+            color: #e8efe9;
+            padding: 28px 18px 24px;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            flex-shrink: 0;
+        }
+        .brand { display: flex; align-items: center; gap: 14px; padding: 0 8px; margin-bottom: 36px; }
+        .brand-logo {
+            width: 48px; height: 48px; border-radius: 14px; background: var(--green);
+            display: grid; place-items: center;
+            font: italic 700 28px 'Barlow Condensed', sans-serif; color: #fff;
+        }
+        .brand-name { font: 700 24px 'Barlow Condensed', sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff; line-height: 1; }
+        .brand-sub { font-size: 15px; color: #a9b7ae; margin-top: 4px; }
+
+        .nav { display: flex; flex-direction: column; gap: 6px; }
+        .nav a {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 20px; border-radius: 12px;
+            font-weight: 500; font-size: 18px; color: #dbe5de;
+        }
+        .nav a:hover { background: rgba(255,255,255,.05); }
+        .nav a.active { background: var(--sidebar-active); color: #fff; }
+        .nav a:focus-visible, .btn:focus-visible { outline: 2px solid #5fd08a; outline-offset: 2px; }
+        .badge {
+            margin-left: auto; background: var(--green); color: #fff;
+            font-size: 15px; font-weight: 600; min-width: 36px; text-align: center;
+            padding: 3px 10px; border-radius: 999px;
+        }
+        .sidebar-foot { margin-top: auto; padding: 0 8px; }
+        .signed { font-size: 16px; color: #a9b7ae; line-height: 1.45; margin-bottom: 22px; }
+        .signout { display: flex; align-items: center; gap: 14px; font-size: 19px; font-weight: 500; color: #fff; background: none; border: 0; cursor: pointer; font-family: inherit; }
+
+        /* Main */
+        .main { flex: 1; padding: 52px 40px 48px; min-width: 0; }
+        .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 40px; }
+        h1 { font: 700 64px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+        .top p { font-size: 20px; margin-top: 8px; }
+        .top-right { display: flex; align-items: center; gap: 22px; padding-top: 34px; }
+        .date { font-size: 18px; }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            font: 600 18px 'Barlow', sans-serif; color: var(--ink);
+            background: #fff; border: 1px solid var(--ink); border-radius: 12px;
+            padding: 14px 20px; cursor: pointer;
+        }
+        .btn:hover { background: #f0f2ec; }
+        .btn-dark { background: var(--sidebar); color: #fff; border-color: var(--sidebar); }
+        .btn-dark:hover { background: #1d2f26; }
+        .btn-sm { padding: 14px 24px; }
+
+
+        /* Shared by the list pages */
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-bottom: 32px; }
+        .stat { padding: 28px 28px 26px; }
+        .stat-label { font-size: 17px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+        .stat-num { font: 700 64px/1 'Barlow Condensed', sans-serif; margin: 12px 0 8px; }
+        .stat-note { font-size: 18px; color: var(--muted); }
+        .num-amber { color: var(--amber); }
+        .num-red { color: var(--red); }
+        .toolbar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 24px 32px 20px; border-bottom: 1px solid var(--line); }
+        .search { flex: 1; min-width: 220px; max-width: 360px; font: 500 18px 'Barlow', sans-serif; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+        .search:focus-visible, .tab:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+        .tabs { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+        .tab { font: 600 17px 'Barlow', sans-serif; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+        .tab[aria-pressed="true"] { background: var(--sidebar); color: #fff; border-color: var(--sidebar); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; font-size: 15px; font-weight: 600; color: var(--muted); padding: 16px 32px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+        td { padding: 16px 32px; border-bottom: 1px solid var(--line); font-size: 19px; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: 0; }
+        .cell-name { font-weight: 600; font-size: 21px; }
+        .cell-sub { font-size: 16px; color: var(--muted); }
+        .num { text-align: right; }
+        .pill { display: inline-block; font-size: 16px; font-weight: 600; padding: 4px 14px; border-radius: 999px; white-space: nowrap; }
+        .pill-green { background: #e1f1e6; color: var(--green); }
+        .pill-amber { background: #f6ead3; color: var(--amber); }
+        .pill-red { background: #f8dfda; color: var(--red); }
+        .btn-xs { padding: 9px 20px; font-size: 17px; }
+        .foot { padding: 16px 32px; font-size: 17px; color: var(--muted); border-top: 1px solid var(--line); }
+        .empty { text-align: center; color: var(--muted); padding: 40px 32px; }
+        @media (max-width: 1100px) { .stats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 760px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: static; }
+            .main { padding: 32px 18px; }
+            h1 { font-size: 48px; }
+            .top-right { padding-top: 0; }
+            .stats { grid-template-columns: 1fr; }
+            th, td, .foot { padding-left: 18px; padding-right: 18px; }
+            .toolbar { padding: 18px; }
+            .tabs { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+@php
+    // Temporary sample data. "ago" = how many days ago the payment was made.
+    // Later, replace this with payments from your database.
+    $payments = [
+        ['ago' => 0,  'name' => 'Jessa Mae Ramos',   'plan' => 'Monthly',   'method' => 'GCash', 'amount' => 1000, 'status' => 'Paid'],
+        ['ago' => 0,  'name' => 'Joy Delos Santos',  'plan' => 'Monthly',   'method' => 'Cash',  'amount' => 1000, 'status' => 'Paid'],
+        ['ago' => 1,  'name' => 'Noel Garcia',       'plan' => 'Quarterly', 'method' => 'Cash',  'amount' => 2700, 'status' => 'Paid'],
+        ['ago' => 2,  'name' => 'Liza Fernandez',    'plan' => 'Monthly',   'method' => 'GCash', 'amount' => 1000, 'status' => 'Paid'],
+        ['ago' => 3,  'name' => 'Carlo Bautista',    'plan' => 'Quarterly', 'method' => 'GCash', 'amount' => 2700, 'status' => 'Pending'],
+        ['ago' => 5,  'name' => 'Andrea Villanueva', 'plan' => 'Monthly',   'method' => 'Cash',  'amount' => 1000, 'status' => 'Paid'],
+        ['ago' => 8,  'name' => 'Paolo Dela Cruz',   'plan' => 'Quarterly', 'method' => 'GCash', 'amount' => 2700, 'status' => 'Paid'],
+        ['ago' => 12, 'name' => 'Mika Santos',       'plan' => 'Monthly',   'method' => 'Cash',  'amount' => 1000, 'status' => 'Paid'],
+    ];
+
+    $paid = array_filter($payments, fn ($p) => $p['status'] === 'Paid');
+    $collectedToday = array_sum(array_column(array_filter($paid, fn ($p) => $p['ago'] === 0), 'amount'));
+    $collected30    = array_sum(array_column($paid, 'amount'));
+    $pendingCount   = count(array_filter($payments, fn ($p) => $p['status'] === 'Pending'));
+@endphp
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-logo">R</div>
+        <div>
+            <div class="brand-name">Rush Fitness</div>
+            <div class="brand-sub">Front desk</div>
+        </div>
+    </div>
+
+    <nav class="nav">
+        <a href="/admin/overview">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Overview
+        </a>
+        <a href="/admin/scan-qr">
+            <svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></svg>
+            Scan QR
+        </a>
+        <a href="/admin/members">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .7 3.5 2.6 3.5 5.7"/></svg>
+            Members
+        </a>
+        <a href="/admin/payments" class="active">
+            <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/></svg>
+            Payments
+        </a>
+        <a href="/admin/coaches">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6 1.6 0 3 .4 4.1 1.2"/><path d="m16 18 2 2 4-4"/></svg>
+            Coaches
+            <span class="badge">2</span>
+        </a>
+        <a href="/admin/attendance">
+            <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-8"/></svg>
+            Attendance
+        </a>
+    </nav>
+
+    <div class="sidebar-foot">
+        <p class="signed">Signed in as gym staff (administrator).</p>
+        <form method="POST" action="/logout">
+            @csrf
+            <button type="submit" class="signout">
+                <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                Sign out
+            </button>
+        </form>
+    </div>
+</aside>
+
+<main class="main">
+    <header class="top">
+        <div>
+            <h1>Payments</h1>
+            <p>Money in, and what is still waiting.</p>
+        </div>
+        <div class="top-right">
+            <span class="date">{{ date('l, F j, Y') }}</span>
+            <a href="#" class="btn btn-dark"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Record payment</a>
+        </div>
+    </header>
+
+    <section class="stats">
+        <div class="card stat">
+            <div class="stat-label">Collected today</div>
+            <div class="stat-num">₱{{ number_format($collectedToday) }}</div>
+            <div class="stat-note">Paid at the desk or by GCash</div>
+        </div>
+        <div class="card stat">
+            <div class="stat-label">Last 30 days</div>
+            <div class="stat-num">₱{{ number_format($collected30) }}</div>
+            <div class="stat-note">Total collected</div>
+        </div>
+        <div class="card stat">
+            <div class="stat-label">Pending payments</div>
+            <div class="stat-num num-amber">{{ $pendingCount }}</div>
+            <div class="stat-note">Confirm before renewing</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Date</th><th>Member</th><th>Plan</th><th>Method</th><th class="num">Amount</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @foreach ($payments as $p)
+                        <tr>
+                            <td>{{ $p['ago'] === 0 ? 'Today' : date('M j, Y', strtotime('-' . $p['ago'] . ' days')) }}</td>
+                            <td class="cell-name">{{ $p['name'] }}</td>
+                            <td>{{ $p['plan'] }}</td>
+                            <td>{{ $p['method'] }}</td>
+                            <td class="num">₱{{ number_format($p['amount']) }}</td>
+                            <td><span class="pill pill-{{ $p['status'] === 'Paid' ? 'green' : 'amber' }}">{{ $p['status'] }}</span></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>
