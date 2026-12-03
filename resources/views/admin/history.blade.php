@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="/images/logo.png">
     <title>History · Rush Fitness</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,14 +11,14 @@
 
     <style>
         :root {
-            --sidebar: #13201a;
-            --sidebar-active: #1d2f26;
-            --bg: #f3f4ef;
+            --sidebar: #062009;
+            --sidebar-active: #0f3d16;
+            --bg: #f2f7ee;
             --card: #ffffff;
-            --line: #e6e8e1;
-            --ink: #0f1a14;
+            --line: #dde9d5;
+            --ink: #08160b;
             --muted: #4a544e;
-            --green: #1e7a3c;
+            --green: #0d5e16;
             --amber: #7a4a0a;
             --red: #a3200f;
         }
@@ -36,7 +37,7 @@
         .sidebar {
             width: 280px;
             background: var(--sidebar);
-            color: #e8efe9;
+            color: #e7f3e1;
             padding: 28px 18px 24px;
             display: flex;
             flex-direction: column;
@@ -52,24 +53,24 @@
             font: italic 700 28px 'Barlow Condensed', sans-serif; color: #fff;
         }
         .brand-name { font: 700 24px 'Barlow Condensed', sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff; line-height: 1; }
-        .brand-sub { font-size: 15px; color: #a9b7ae; margin-top: 4px; }
+        .brand-sub { font-size: 15px; color: #a8c3a3; margin-top: 4px; }
 
         .nav { display: flex; flex-direction: column; gap: 6px; }
         .nav a {
             display: flex; align-items: center; gap: 14px;
             padding: 14px 20px; border-radius: 12px;
-            font-weight: 500; font-size: 18px; color: #dbe5de;
+            font-weight: 500; font-size: 18px; color: #d6e8cf;
         }
         .nav a:hover { background: rgba(255,255,255,.05); }
         .nav a.active { background: var(--sidebar-active); color: #fff; }
-        .nav a:focus-visible, .btn:focus-visible { outline: 2px solid #5fd08a; outline-offset: 2px; }
+        .nav a:focus-visible, .btn:focus-visible { outline: 2px solid #97f916; outline-offset: 2px; }
         .badge {
             margin-left: auto; background: var(--green); color: #fff;
             font-size: 15px; font-weight: 600; min-width: 36px; text-align: center;
             padding: 3px 10px; border-radius: 999px;
         }
         .sidebar-foot { margin-top: auto; padding: 0 8px; }
-        .signed { font-size: 16px; color: #a9b7ae; line-height: 1.45; margin-bottom: 22px; }
+        .signed { font-size: 16px; color: #a8c3a3; line-height: 1.45; margin-bottom: 22px; }
         .signout { display: flex; align-items: center; gap: 14px; font-size: 19px; font-weight: 500; color: #fff; background: none; border: 0; cursor: pointer; font-family: inherit; }
 
         /* Main */
@@ -86,9 +87,9 @@
             background: #fff; border: 1px solid var(--ink); border-radius: 12px;
             padding: 14px 20px; cursor: pointer;
         }
-        .btn:hover { background: #f0f2ec; }
+        .btn:hover { background: #e8f1e1; }
         .btn-dark { background: var(--sidebar); color: #fff; border-color: var(--sidebar); }
-        .btn-dark:hover { background: #1d2f26; }
+        .btn-dark:hover { background: #0f3d16; }
         .btn-sm { padding: 14px 24px; }
 
 
@@ -116,7 +117,7 @@
         .cell-sub { font-size: 16px; color: var(--muted); }
         .num { text-align: right; }
         .pill { display: inline-block; font-size: 16px; font-weight: 600; padding: 4px 14px; border-radius: 999px; white-space: nowrap; }
-        .pill-green { background: #e1f1e6; color: var(--green); }
+        .pill-green { background: #e1f5c8; color: var(--green); }
         .pill-amber { background: #f6ead3; color: var(--amber); }
         .pill-red { background: #f8dfda; color: var(--red); }
         .btn-xs { padding: 9px 20px; font-size: 17px; }
@@ -146,16 +147,16 @@
         .day { aspect-ratio: 1; border: 2px solid transparent; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: 'Barlow', sans-serif; color: var(--ink); cursor: pointer; }
         .day .d { font-size: 20px; font-weight: 600; line-height: 1; }
         .day .n { font-size: 14px; color: var(--muted); line-height: 1; }
-        .lvl0 { background: #eef0ea; }
-        .lvl1 { background: #e0eee4; }
-        .lvl2 { background: #cfe7d7; }
-        .lvl3 { background: #b6dbc2; }
-        .lvl4 { background: #9ccfae; }
-        .day:hover { border-color: #8fbfa0; }
+        .lvl0 { background: #ecf3e6; }
+        .lvl1 { background: #e0f2cd; }
+        .lvl2 { background: #cdecae; }
+        .lvl3 { background: #b2e27f; }
+        .lvl4 { background: #8dd653; }
+        .day:hover { border-color: #6fc22c; }
         .day:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
         .day.is-today { border-color: var(--ink); }
         .day[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
-        .day[aria-pressed="true"] .n { color: #d5ecdc; }
+        .day[aria-pressed="true"] .n { color: #d9f2bc; }
         .day.future { background: transparent; border-color: transparent; color: #b4b9b2; cursor: default; }
         .day.future:hover { border-color: transparent; }
         .detail { padding: 28px 32px 30px; }
@@ -164,6 +165,26 @@
         .detail-note { margin-top: 14px; font-size: 16px; color: var(--muted); }
         @media (max-width: 1100px) { .history-grid { grid-template-columns: 1fr; } }
         @media (max-width: 760px) { .cal { padding: 18px; } .weekdays, .days { gap: 4px; } .day .d { font-size: 16px; } .day .n { font-size: 12px; } .figs { gap: 40px; } }
+
+        /* Logo + notifications */
+        .brand-logo { width: 54px; height: 54px; border-radius: 50%; background: none; object-fit: contain; display: block; flex-shrink: 0; }
+        .badge { background: #97f916; color: #062009; }
+        .nav a.active { box-shadow: inset 3px 0 0 #97f916; }
+        .top-right { align-items: center; }
+        .notif { position: relative; }
+        .icon-btn { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--ink); background: #fff; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+        .icon-btn:hover { background: #e8f1e1; }
+        .icon-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+        .notif-dot { position: absolute; top: 9px; right: 10px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); border: 2px solid #fff; }
+        .notif-panel { position: absolute; top: 58px; right: 0; width: 360px; max-width: calc(100vw - 32px); background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 14px 40px rgba(6, 32, 9, .18); z-index: 30; overflow: hidden; }
+        .notif-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); font-size: 18px; }
+        .link-btn { background: none; border: 0; padding: 0; font: 600 15px 'Barlow', sans-serif; color: var(--green); text-decoration: underline; cursor: pointer; }
+        .notif-list { list-style: none; max-height: 380px; overflow-y: auto; }
+        .notif-item { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+        .notif-item:last-child { border-bottom: 0; }
+        .notif-item strong { display: block; font-size: 17px; }
+        .notif-item span { font-size: 15px; color: var(--muted); }
+        .notif-item.unread { background: #f1fadf; box-shadow: inset 4px 0 0 #97f916; }
     </style>
 </head>
 <body>
@@ -205,7 +226,7 @@
 
 <aside class="sidebar">
     <div class="brand">
-        <div class="brand-logo">R</div>
+        <img class="brand-logo" src="/images/logo.png" alt="Rush Fitness Gym logo">
         <div>
             <div class="brand-name">Rush Fitness</div>
             <div class="brand-sub">Front desk</div>
@@ -260,6 +281,18 @@
         </div>
         <div class="top-right">
             <span class="date">{{ date('l, F j, Y') }}</span>
+            <div class="notif">
+                <button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notif-dot" id="notifDot"></span></button>
+                <div class="notif-panel" id="notifPanel" hidden>
+                    <div class="notif-head"><strong>Notifications</strong><button type="button" class="link-btn" id="notifRead">Mark all as read</button></div>
+                    <ul class="notif-list">
+                    <li class="notif-item unread"><strong>2 memberships expiring this week</strong><span>Rey Magsaysay (Dec 3) and Mika Santos (Dec 5).</span></li>
+                    <li class="notif-item unread"><strong>Payment pending</strong><span>Carlo Bautista · ₱2,700 via GCash. Confirm before renewing.</span></li>
+                    <li class="notif-item"><strong>New sign-up</strong><span>Andrea Villanueva is waiting for payment confirmation.</span></li>
+                    <li class="notif-item"><strong>2 scans denied today</strong><span>Expired passes were turned away at the door.</span></li>
+                    </ul>
+                </div>
+            </div>
             <a href="/admin/history" class="btn">
                 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
                 History
@@ -330,6 +363,34 @@
 
         days.forEach(function (b) { b.addEventListener('click', function () { select(b); }); });
         if (days.length) { select(days[0]); }
+    })();
+</script>
+<script>
+    // Notification bell: open/close the list and mark everything as read.
+    (function () {
+        var btn = document.getElementById('notifBtn');
+        var panel = document.getElementById('notifPanel');
+        var dot = document.getElementById('notifDot');
+        var readBtn = document.getElementById('notifRead');
+
+        function sync() {
+            var n = panel.querySelectorAll('.notif-item.unread').length;
+            dot.hidden = n === 0;
+            btn.setAttribute('aria-label', n ? 'Notifications, ' + n + ' unread' : 'Notifications, none unread');
+        }
+        function setOpen(open) {
+            panel.hidden = !open;
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(panel.hidden); });
+        readBtn.addEventListener('click', function () {
+            panel.querySelectorAll('.unread').forEach(function (i) { i.classList.remove('unread'); });
+            sync();
+        });
+        document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target)) { setOpen(false); } });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
+        sync();
     })();
 </script>
 </body>
