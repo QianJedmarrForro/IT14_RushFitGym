@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="/images/logo.png">
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
     <title>Attendance · Rush Fitness</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -213,7 +213,7 @@
 
 <aside class="sidebar">
     <div class="brand">
-        <img class="brand-logo" src="/images/logo.png" alt="Rush Fitness Gym logo">
+        <img class="brand-logo" src="/images/logo.svg" alt="Rush Fitness Gym logo">
         <div>
             <div class="brand-name">Rush Fitness</div>
             <div class="brand-sub">Front desk</div>
@@ -223,7 +223,7 @@
     <nav class="nav">
         <a href="/admin/overview">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-            Overview
+            Dashboard
         </a>
         <a href="/admin/scan-qr">
             <svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></svg>
@@ -268,13 +268,14 @@
         </div>
         <div class="top-right">
             <span class="date">{{ date('l, F j, Y') }}</span>
-            <div class="notif">
+            @include('shared.notifications')
+            <div class="notif" hidden>
                 <button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notif-dot" id="notifDot"></span></button>
                 <div class="notif-panel" id="notifPanel" hidden>
                     <div class="notif-head"><strong>Notifications</strong><button type="button" class="link-btn" id="notifRead">Mark all as read</button></div>
                     <ul class="notif-list">
                     <li class="notif-item unread"><strong>2 memberships expiring this week</strong><span>Rey Magsaysay (Dec 3) and Mika Santos (Dec 5).</span></li>
-                    <li class="notif-item unread"><strong>Payment pending</strong><span>Carlo Bautista · ₱2,700 via GCash. Confirm before renewing.</span></li>
+                    <li class="notif-item unread"><strong>Payment pending</strong><span>Carlo Bautista · ₱2,700 cash payment. Confirm before renewing.</span></li>
                     <li class="notif-item"><strong>New sign-up</strong><span>Andrea Villanueva is waiting for payment confirmation.</span></li>
                     <li class="notif-item"><strong>2 scans denied today</strong><span>Expired passes were turned away at the door.</span></li>
                     </ul>
@@ -352,6 +353,7 @@
         var panel = document.getElementById('notifPanel');
         var dot = document.getElementById('notifDot');
         var readBtn = document.getElementById('notifRead');
+        if (!btn || !panel || !dot || !readBtn) { return; }
 
         function sync() {
             var n = panel.querySelectorAll('.notif-item.unread').length;

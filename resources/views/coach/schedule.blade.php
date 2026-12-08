@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="/images/logo.png">
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
     <title>Schedule · Rush Fitness</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -226,7 +226,7 @@
 
 <aside class="sidebar">
     <div class="brand">
-        <img class="brand-logo" src="/images/logo.png" alt="Rush Fitness Gym logo">
+        <img class="brand-logo" src="/images/logo.svg" alt="Rush Fitness Gym logo">
         <div>
             <div class="brand-name">Rush Fitness</div>
             <div class="brand-sub">Coach portal</div>
@@ -236,7 +236,7 @@
     <nav class="nav">
         <a href="/coach/home">
             <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .7 3.5 2.6 3.5 5.7"/></svg>
-            My members
+            Dashboard
         </a>
         <a href="/coach/schedule" class="active">
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
@@ -268,7 +268,9 @@
         </div>
         <div class="top-right">
             <span class="date">Coach {{ $coachName }} · {{ $coachFocus }}</span>
-            <div class="notif">
+            @include('shared.notifications')
+            @include('shared.account-menu')
+            <div class="notif" hidden>
                 <button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notif-dot" id="notifDot"></span></button>
                 <div class="notif-panel" id="notifPanel" hidden>
                     <div class="notif-head"><strong>Notifications</strong><button type="button" class="link-btn" id="notifRead">Mark all as read</button></div>
@@ -515,6 +517,7 @@
         var panel = document.getElementById('notifPanel');
         var dot = document.getElementById('notifDot');
         var readBtn = document.getElementById('notifRead');
+        if (!btn || !panel || !dot || !readBtn) { return; }
 
         function sync() {
             var n = panel.querySelectorAll('.notif-item.unread').length;

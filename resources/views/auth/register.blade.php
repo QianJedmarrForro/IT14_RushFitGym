@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="/images/logo.png">
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
     <title>Create account · Rush Fitness Gym</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,6 +38,13 @@
         .lbl { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
         .input { width: 100%; font: 400 16px 'Barlow', sans-serif; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
         .input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+        .password-control { position: relative; }
+        .password-control .input { padding-right: 50px; }
+        .password-toggle { position: absolute; top: 50%; right: 7px; display: grid; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9px; place-items: center; color: var(--muted); background: transparent; cursor: pointer; transform: translateY(-50%); }
+        .password-toggle:hover { color: var(--green-dark); background: #edf4e8; }
+        .password-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+        .password-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .password-toggle svg[hidden] { display: none; }
         .hint { font-size: 13px; margin-top: 6px; color: var(--ink); }
         .hint.bad, .fielderr { color: var(--red); }
         .fielderr { font-size: 13px; margin-top: 6px; font-weight: 500; }
@@ -50,12 +57,13 @@
         @media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 0; } .topbar p { font-size: 14px; } }
         .logo { width: 42px; height: 42px; border-radius: 50%; background: none; object-fit: contain; display: block; }
     </style>
+    <link rel="stylesheet" href="/css/clickable-hover.css">
 </head>
 <body>
 
 <header class="topbar">
-    <a href="/" class="brand"><img class="logo" src="/images/logo.png" alt="Rush Fitness Gym logo"><span>Rush Fitness Gym</span></a>
-    <p>Already have an account? <a href="/">Sign in</a></p>
+    <a href="/" class="brand"><img class="logo" src="/images/logo.svg" alt="Rush Fitness Gym logo"><span>Rush Fitness Gym</span></a>
+    <p>Already have an account? <a class="auth-action-link" href="/">Sign in</a></p>
 </header>
 
 <main class="wrap">
@@ -103,7 +111,13 @@
 
         <div class="field">
             <label class="lbl" for="password">Password</label>
-            <input class="input" type="password" id="password" name="password" autocomplete="new-password" required>
+            <div class="password-control">
+                <input class="input" type="password" id="password" name="password" autocomplete="new-password" required>
+                <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password" aria-pressed="false">
+                    <svg data-password-show viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.75"/></svg>
+                    <svg data-password-hide viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M3 3l18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.7 17.7 0 0 1-2.1 2.8M6.6 6.7C4 8.4 2.5 12 2.5 12s3.5 6 9.5 6c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                </button>
+            </div>
             @error('password') <div class="fielderr">{{ $message }}</div> @else <div class="hint" data-hint="password">At least 8 characters.</div> @enderror
         </div>
 
@@ -146,6 +160,19 @@
                 hint.classList.toggle('bad', value !== '' && !rules[name](value));
             });
             check();
+        });
+
+        document.querySelectorAll('[data-password-toggle]').forEach(function (toggle) {
+            var input = document.getElementById(toggle.dataset.passwordToggle);
+            toggle.addEventListener('click', function () {
+                var isVisible = input.type === 'text';
+                input.type = isVisible ? 'password' : 'text';
+                toggle.setAttribute('aria-pressed', isVisible ? 'false' : 'true');
+                toggle.setAttribute('aria-label', isVisible ? 'Show password' : 'Hide password');
+                toggle.querySelector('[data-password-show]').hidden = !isVisible;
+                toggle.querySelector('[data-password-hide]').hidden = isVisible;
+                input.focus({ preventScroll: true });
+            });
         });
 
         check();

@@ -1,0 +1,214 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class MemberOnboardingFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_incomplete_member_login_redirects_to_multistep_onboarding(): void
+    {
+        $member = User::factory()->create([
+            'email' => 'member@rushgym.test',
+            'password' => 'RushMember123!',
+            'role' => 'member',
+            'onboarding_completed_at' => null,
+        ]);
+
+        $this->post(route('login.store'), [
+            'role' => 'member',
+            'email' => $member->email,
+            'password' => 'RushMember123!',
+        ])->assertRedirect(route('member.onboarding.show'));
+
+        $this->get(route('member.onboarding.show'))
+            ->assertOk()
+            ->assertSee('What is your main fitness goal?')
+            ->assertSee('Submit for Admin Approval')
+            ->assertDontSee('Confirm Password');
+    }
+
+    public function test_completing_onboarding_creates_pending_profile_and_locks_qr(): void
+    {
+        $coach = User::factory()->create(['role' => 'coach', 'approval_status' => 'approved']);
+        $member = User::factory()->create([
+            'role' => 'member',
+            'approval_status' => 'pending',
+            'onboarding_completed_at' => null,
+        ]);
+
+        $response = $this->actingAs($member)->post(route('member.onboarding.store'), $this->onboardingData([
+            'preferred_coach' => $coach->id,
+        ]));
+
+        $response->assertRedirect(route('member.home'));
+        $response->assertSessionHas('onboarding_submitted', true);
+        $member->refresh();
+        $this->assertNotNull($member->onboarding_completed_at);
+        $this->assertSame('pending', $member->approval_status);
+        $this->assertSame('annual_vip', $member->membership_plan);
+        $this->assertSame($coach->id, $member->coach_id);
+
+        $this->get(route('member.home'))
+            ->assertOk()
+            ->assertSee('Waiting for admin approval')
+            ->assertSee('Continue to member portal')
+            ->assertSee('Waiting for administrator approval')
+            ->assertSee('Membership application submitted for review.')
+            ->assertDontSee('Your membership QR')
+            ->assertSee('approvalDialog.showModal()', false)
+            ->assertDontSee('id="approvalDialog" open', false)
+            ->assertDontSee('qrcode.min.js');
+    }
+
+    public function test_admin_cannot_approve_member_before_onboarding_is_complete(): void
+    {
+        $admin = User::factory()->create(['role' => 'staff', 'approval_status' => 'approved']);
+        $member = User::factory()->create([
+            'role' => 'member',
+            'approval_status' => 'pending',
+            'onboarding_completed_at' => null,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.members.approve', $member))
+            ->assertSessionHasErrors('member');
+
+        $this->assertSame('pending', $member->fresh()->approval_status);
+    }
+
+    public function test_member_cannot_complete_onboarding_with_missing_required_information(): void
+    {
+        $member = User::factory()->create([
+            'role' => 'member',
+            'approval_status' => 'pending',
+            'onboarding_completed_at' => null,
+        ]);
+
+        $this->actingAs($member)
+            ->post(route('member.onboarding.store'), [])
+            ->assertSessionHasErrors([
+                'fitness_goal',
+                'full_name',
+                'email',
+                'phone',
+                'date_of_birth',
+                'gender',
+                'emergency_contact_name',
+                'emergency_contact_phone',
+                'available_days',
+                'available_from',
+                'available_until',
+                'membership_plan',
+                'payment_method',
+                'coaching_preference',
+            ]);
+
+        $member->refresh();
+        $this->assertNull($member->onboarding_completed_at);
+        $this->assertSame('pending', $member->approval_status);
+    }
+
+    public function test_pending_member_can_open_real_profile_and_coach_pages_after_onboarding(): void
+    {
+        $coach = User::factory()->create([
+            'name' => 'Coach Maya Santos',
+            'role' => 'coach',
+            'approval_status' => 'approved',
+        ]);
+        $member = User::factory()->create([
+            'name' => 'Portal Member',
+            'role' => 'member',
+            'member_id' => 'RFG-000888',
+            'phone' => '09171234567',
+            'date_of_birth' => '1998-06-15',
+            'gender' => 'prefer_not_to_say',
+            'emergency_contact_name' => 'Emergency Contact',
+            'emergency_contact_phone' => '09171234568',
+            'fitness_goal' => 'general_wellness',
+            'membership_plan' => 'annual_vip',
+            'payment_method' => 'cash',
+            'coaching_preference' => 'personal',
+            'coach_id' => $coach->id,
+            'available_days' => ['monday', 'friday'],
+            'available_from' => '17:00',
+            'available_until' => '20:00',
+            'approval_status' => 'pending',
+            'onboarding_completed_at' => now(),
+        ]);
+
+        $this->actingAs($member)
+            ->get(route('member.profile'))
+            ->assertOk()
+            ->assertSee('Portal Member')
+            ->assertSee('RFG-000888')
+            ->assertSee('Annual VIP')
+            ->assertSee('Emergency Contact');
+
+        $this->actingAs($member)
+            ->get(route('member.coach'))
+            ->assertOk()
+            ->assertSee('Coach Maya Santos')
+            ->assertSee('Personal 1-on-1 Coaching');
+    }
+
+    public function test_completed_member_without_coach_sees_assignment_status(): void
+    {
+        $member = User::factory()->create([
+            'role' => 'member',
+            'coaching_preference' => 'personal',
+            'coach_id' => null,
+            'approval_status' => 'pending',
+            'onboarding_completed_at' => now(),
+        ]);
+
+        $this->actingAs($member)
+            ->get(route('member.coach'))
+            ->assertOk()
+            ->assertSee('Waiting for coach assignment');
+    }
+
+    public function test_incomplete_member_cannot_bypass_onboarding_through_profile_pages(): void
+    {
+        $member = User::factory()->create([
+            'role' => 'member',
+            'onboarding_completed_at' => null,
+        ]);
+
+        $this->actingAs($member)
+            ->get(route('member.profile'))
+            ->assertRedirect(route('member.onboarding.show'));
+
+        $this->actingAs($member)
+            ->get(route('member.coach'))
+            ->assertRedirect(route('member.onboarding.show'));
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function onboardingData(array $overrides = []): array
+    {
+        return array_merge([
+            'fitness_goal' => 'general_wellness',
+            'full_name' => 'Demo Member',
+            'email' => 'member@rushgym.test',
+            'phone' => '09171234567',
+            'date_of_birth' => '1998-06-15',
+            'gender' => 'prefer_not_to_say',
+            'emergency_contact_name' => 'Demo Contact',
+            'emergency_contact_phone' => '09171234569',
+            'available_days' => ['monday', 'wednesday', 'friday'],
+            'available_from' => '17:00',
+            'available_until' => '20:00',
+            'membership_plan' => 'annual_vip',
+            'coaching_preference' => 'personal',
+            'preferred_coach' => null,
+        ], $overrides);
+    }
+}

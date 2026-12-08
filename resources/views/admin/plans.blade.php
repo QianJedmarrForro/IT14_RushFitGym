@@ -1,0 +1,6 @@
+@extends('admin.layout', ['active' => 'plans'])
+@section('title', 'Membership plans')
+@section('content')
+<header class="admin-page-head"><div><p class="admin-kicker">SUBSCRIPTION CATALOG</p><h1>Membership plans</h1><p>Simple plans. Clear pricing.</p></div><a class="admin-btn admin-btn-primary" href="{{ route('admin.plans.create') }}">+ Add plan</a></header>
+<section class="admin-plan-grid">@forelse($plans as $plan)<article class="admin-card admin-plan"><div class="admin-plan-art" style="background-image:linear-gradient(to top,rgba(8,10,8,.52),rgba(8,10,8,.05)),url('{{ $plan->imagePath() }}');background-size:cover;background-position:center"><span class="admin-badge {{ $plan->is_active ? 'active' : '' }}" style="position:absolute;right:16px;top:16px">{{ $plan->is_active ? 'Active' : 'Inactive' }}</span></div><div class="admin-plan-body"><div class="admin-plan-title"><span>{{ $plan->name }}</span><span>₱{{ number_format($plan->price,2) }}</span></div><p>{{ $plan->duration_days }} days</p><p>{{ $plan->description }}</p><div class="admin-plan-footer">{{ $plan->transactions_count }} subscription {{ Str::plural('record',$plan->transactions_count) }}</div></div></article>@empty<p>No plans found.</p>@endforelse</section>
+@endsection

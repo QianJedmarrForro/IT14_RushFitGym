@@ -1,0 +1,76 @@
+.signout-dialog {
+    width: min(460px, calc(100% - 32px));
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    color: #111827;
+    background: #fff;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .3);
+}
+
+.signout-dialog::backdrop {
+    background: rgba(4, 10, 6, .68);
+    backdrop-filter: blur(3px);
+}
+
+.signout-dialog-body {
+    padding: 30px;
+    text-align: center;
+}
+
+.signout-dialog-icon {
+    display: grid;
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 18px;
+    border-radius: 18px;
+    place-items: center;
+    color: #35520b;
+    background: #eaffbd;
+    font-size: 27px;
+    font-weight: 900;
+}
+
+.signout-dialog h2 {
+    margin: 0 0 10px;
+    font-size: 24px;
+}
+
+.signout-dialog p {
+    margin: 0;
+    color: #68706b;
+    line-height: 1.6;
+}
+
+.signout-dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-top: 26px;
+}
+
+.signout-dialog-actions button {
+    min-height: 47px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 850;
+    cursor: pointer;
+}
+
+.signout-cancel {
+    border: 1px solid #d9dedb;
+    color: #253029;
+    background: #fff;
+}
+
+.signout-confirm {
+    border: 1px solid #97f916;
+    color: #132500;
+    background: #97f916;
+}
+
+@media (max-width: 480px) {
+    .signout-dialog-body { padding: 25px 20px; }
+    .signout-dialog-actions { grid-template-columns: 1fr; }
+}

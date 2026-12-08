@@ -29,6 +29,9 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'role' => 'member',
+            'approval_status' => 'pending',
+            'onboarding_completed_at' => now(),
             'remember_token' => Str::random(10),
         ];
     }

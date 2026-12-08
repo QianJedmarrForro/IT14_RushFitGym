@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="/images/logo.png">
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
     <title>Scan QR · Rush Fitness</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,20 +184,9 @@
 </head>
 <body>
 
-@php
-    // Temporary sample members, keyed by the code inside their QR.
-    // Later, replace this with a database lookup.
-    $members = [
-        'RF-0001' => ['name' => 'Paolo Dela Cruz', 'plan' => 'Monthly',   'expires' => '2027-01-15'],
-        'RF-0002' => ['name' => 'Rey Magsaysay',   'plan' => 'Monthly',   'expires' => '2026-12-03'],
-        'RF-0003' => ['name' => 'Miguel Torres',   'plan' => 'Monthly',   'expires' => '2026-11-09'],
-        'RF-0004' => ['name' => 'Carlo Bautista',  'plan' => 'Quarterly', 'expires' => '2026-11-20'],
-    ];
-@endphp
-
 <aside class="sidebar">
     <div class="brand">
-        <img class="brand-logo" src="/images/logo.png" alt="Rush Fitness Gym logo">
+        <img class="brand-logo" src="/images/logo.svg" alt="Rush Fitness Gym logo">
         <div>
             <div class="brand-name">Rush Fitness</div>
             <div class="brand-sub">Front desk</div>
@@ -207,7 +196,7 @@
     <nav class="nav">
         <a href="/admin/overview">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-            Overview
+            Dashboard
         </a>
         <a href="/admin/scan-qr" class="active">
             <svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></svg>
@@ -244,7 +233,7 @@
     </div>
 </aside>
 
-<main class="main" id="page" data-members="{{ json_encode($members) }}" data-today="{{ date('Y-m-d') }}">
+<main class="main" id="page" data-members="{{ $members->toJson() }}">
     <header class="top">
         <div>
             <h1>Scan QR</h1>
@@ -252,13 +241,14 @@
         </div>
         <div class="top-right">
             <span class="date">{{ date('l, F j, Y') }}</span>
-            <div class="notif">
+            @include('shared.notifications')
+            <div class="notif" hidden>
                 <button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notif-dot" id="notifDot"></span></button>
                 <div class="notif-panel" id="notifPanel" hidden>
                     <div class="notif-head"><strong>Notifications</strong><button type="button" class="link-btn" id="notifRead">Mark all as read</button></div>
                     <ul class="notif-list">
                     <li class="notif-item unread"><strong>2 memberships expiring this week</strong><span>Rey Magsaysay (Dec 3) and Mika Santos (Dec 5).</span></li>
-                    <li class="notif-item unread"><strong>Payment pending</strong><span>Carlo Bautista · ₱2,700 via GCash. Confirm before renewing.</span></li>
+                    <li class="notif-item unread"><strong>Payment pending</strong><span>Carlo Bautista · ₱2,700 cash payment. Confirm before renewing.</span></li>
                     <li class="notif-item"><strong>New sign-up</strong><span>Andrea Villanueva is waiting for payment confirmation.</span></li>
                     <li class="notif-item"><strong>2 scans denied today</strong><span>Expired passes were turned away at the door.</span></li>
                     </ul>
@@ -293,7 +283,7 @@
             <dl class="meta" id="resMeta" hidden>
                 <div><dt>Member</dt><dd id="mName"></dd></div>
                 <div><dt>Plan</dt><dd id="mPlan"></dd></div>
-                <div><dt id="mDateLabel">Valid until</dt><dd id="mDate"></dd></div>
+                <div><dt id="mDateLabel">Scan time</dt><dd id="mDate"></dd></div>
             </dl>
         </div>
     </section>
@@ -302,7 +292,8 @@
 <script>
     const page = document.getElementById('page');
     const members = JSON.parse(page.dataset.members);
-    const today = new Date(page.dataset.today + 'T00:00:00');
+    const scanUrl = {{ Js::from(route('admin.attendance.scan')) }};
+    const csrfToken = {{ Js::from(csrf_token()) }};
 
     // Mock "camera": picks a code at random, including some that don't exist.
     // With a real scanner, call handleScan(theCodeItReads) instead.
@@ -313,11 +304,7 @@
     const result = document.getElementById('result');
     const meta = document.getElementById('resMeta');
 
-    function formatDate(d) {
-        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-
-    function handleScan(code) {
+    async function handleScan(code) {
         const member = members[code];
         result.className = 'card result';
 
@@ -329,25 +316,36 @@
             return;
         }
 
-        const expires = new Date(member.expires + 'T00:00:00');
-        const daysAgo = Math.round((today - expires) / 86400000);
-        const isExpired = expires < today;
-
         document.getElementById('mName').textContent = member.name;
         document.getElementById('mPlan').textContent = member.plan;
-        document.getElementById('mDate').textContent = formatDate(expires);
         meta.hidden = false;
 
-        if (isExpired) {
-            result.classList.add('expired');
-            document.getElementById('resTitle').textContent = 'Membership expired';
-            document.getElementById('resText').textContent = member.name + '’s membership expired ' + daysAgo + ' day' + (daysAgo === 1 ? '' : 's') + ' ago. Entry denied. Offer to renew at the desk.';
-            document.getElementById('mDateLabel').textContent = 'Expired on';
-        } else {
+        try {
+            const response = await fetch(scanUrl, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({ member_id: code })
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'The scan could not be recorded.');
+            }
+
             result.classList.add('granted');
-            document.getElementById('resTitle').textContent = 'Access granted';
-            document.getElementById('resText').textContent = member.name + ' is an active member. They can walk in.';
-            document.getElementById('mDateLabel').textContent = 'Valid until';
+            document.getElementById('resTitle').textContent = data.action === 'checked_in' ? 'Checked in' : 'Checked out';
+            document.getElementById('resText').textContent = data.message;
+            document.getElementById('mDateLabel').textContent = data.action === 'checked_in' ? 'Time in' : 'Time out';
+            document.getElementById('mDate').textContent = data.time;
+        } catch (error) {
+            result.classList.add('expired');
+            document.getElementById('resTitle').textContent = 'Scan not recorded';
+            document.getElementById('resText').textContent = error.message;
+            meta.hidden = true;
         }
     }
 
@@ -356,9 +354,9 @@
         scanBtn.textContent = 'Scanning QR…';
         camera.classList.add('scanning');
 
-        setTimeout(function () {
+        setTimeout(async function () {
             const code = samplePool[Math.floor(Math.random() * samplePool.length)];
-            handleScan(code);
+            await handleScan(code);
             camera.classList.remove('scanning');
             scanBtn.disabled = false;
             scanBtn.textContent = 'Scan QR';
@@ -373,6 +371,7 @@
         var panel = document.getElementById('notifPanel');
         var dot = document.getElementById('notifDot');
         var readBtn = document.getElementById('notifRead');
+        if (!btn || !panel || !dot || !readBtn) { return; }
 
         function sync() {
             var n = panel.querySelectorAll('.notif-item.unread').length;

@@ -7,15 +7,79 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable([
+    'name', 'email', 'password', 'phone', 'role', 'specialty', 'coach_schedule',
+    'available_for_assignments', 'member_id', 'fitness_goal',
+    'date_of_birth', 'gender', 'emergency_contact_name', 'emergency_contact_phone',
+    'available_days', 'available_from', 'available_until', 'membership_plan',
+    'membership_ends_at', 'coaching_preference', 'coach_id', 'approval_status', 'onboarding_completed_at',
+    'approved_at', 'approved_by',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /** @return BelongsTo<User, $this> */
+    public function coach(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'coach_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'approved_by');
+    }
+
+    /** @return HasMany<User, $this> */
+    public function coachedMembers(): HasMany
+    {
+        return $this->hasMany(self::class, 'coach_id');
+    }
+
+    /** @return HasMany<CoachAssignmentRequest, $this> */
+    public function coachAssignmentRequests(): HasMany
+    {
+        return $this->hasMany(CoachAssignmentRequest::class, 'member_id');
+    }
+
+    /** @return HasMany<CoachAssignmentRequest, $this> */
+    public function incomingCoachRequests(): HasMany
+    {
+        return $this->hasMany(CoachAssignmentRequest::class, 'coach_id');
+    }
+
+    /** @return HasOne<CoachAssignmentRequest, $this> */
+    public function latestCoachRequest(): HasOne
+    {
+        return $this->hasOne(CoachAssignmentRequest::class, 'member_id')->latestOfMany('requested_at');
+    }
+
+    /** @return HasMany<CoachScheduleUpdateRequest, $this> */
+    public function scheduleUpdateRequests(): HasMany
+    {
+        return $this->hasMany(CoachScheduleUpdateRequest::class, 'coach_id');
+    }
+
+    /** @return HasMany<Attendance, $this> */
+    public function attendanceRecords(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    /** @return HasMany<MembershipTransaction, $this> */
+    public function membershipTransactions(): HasMany
+    {
+        return $this->hasMany(MembershipTransaction::class);
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -25,7 +89,14 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'approved_at' => 'datetime',
+            'available_days' => 'array',
+            'available_for_assignments' => 'boolean',
+            'coach_schedule' => 'array',
+            'date_of_birth' => 'date',
             'email_verified_at' => 'datetime',
+            'onboarding_completed_at' => 'datetime',
+            'membership_ends_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

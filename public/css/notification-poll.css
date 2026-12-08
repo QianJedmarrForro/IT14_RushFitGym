@@ -1,0 +1,8 @@
+.portal-notification-button.has-new {
+    animation: portal-bell-pulse .65s ease;
+}
+
+@keyframes portal-bell-pulse {
+    0%, 100% { transform: scale(1); }
+    45% { transform: scale(1.14); box-shadow: 0 0 0 7px rgba(151, 249, 22, .24); }
+}
