@@ -1,5 +1,15 @@
 # MVP gap-fix verification - 9 December 2026
 
+## Checklist follow-up verification — 9 December 2026
+
+- Reproduced PHPUnit startup failure inside the restricted Windows agent sandbox. `file_exists('vendor/autoload.php')` was true while `is_readable(...)` was false. Outside the sandbox readability was true, the autoloader loaded, and `php artisan test` passed: 62 tests, 344 assertions. No application or vendor patch was needed; use a normal terminal or approved unsandboxed test execution.
+- Fresh `npm test`: 2/2 passed. Fresh `npm run build`: passed (optional fontaine warning only).
+- `docker compose config --quiet`: passed. Built and started a fresh isolated Compose project `rushfit-checklist-1209` with new MySQL/storage volumes on ports 8014/3314. Automatic migration/seeding and HTTP server startup completed. Existing port-8000 containers were left running.
+- Live GitHub API confirmed Issues #1–#3, draft/unmerged PR #4 and no submitted PR reviews. Main-branch Actions query returned zero runs.
+- Project API remains blocked by missing `project`/`read:project` scope. The available in-app browser is signed out of GitHub. Board creation requires authorized access.
+- Team/client acceptance cannot be inferred from synthetic sample data or manufactured review/contribution history.
+- Fresh browser rehearsal against the isolated MySQL instance passed: imported-member password change, separate application/payment approvals, offline QR generation and image decoding, manual checkout, history and role denial. An initial attempt ran before database initialization completed and returned an empty response; rerunning after the server reported ready passed.
+
 - PHP: 62 tests passed, 344 assertions (`php artisan test`).
 - JavaScript: 2 tests passed (`npm test`): real QR encode/decode and attendance request/error contract.
 - Production frontend build passed (`npm run build`). Optional fontaine optimization warning does not prevent the build.

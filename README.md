@@ -87,6 +87,8 @@ npm test
 npm run build
 ```
 
+If PHPUnit reports `Cannot open bootstrap script ... vendor/autoload.php` on Windows, first check whether the file exists. In a restricted agent sandbox, PHP can find the file while `is_readable()` returns false. Run the same test command in your normal PowerShell terminal (or an approved execution outside the agent sandbox). On 9 December 2026 this resolved the startup failure and all 62 tests passed. Do not change filesystem permissions or reinstall dependencies solely for this sandbox symptom. If the file is actually missing, run `composer install`.
+
 GitHub Actions runs PHP and QR JavaScript tests on every push and pull request, builds frontend assets, and validates Docker configuration. Check the actual Actions result before declaring CI green.
 
 For a repeatable Chrome browser rehearsal, start a **disposable**, seeded Docker instance on port 8014, then run `node tests/browser/mvp.mjs`. Set `MVP_BASE_URL` for another disposable instance and `PLAYWRIGHT_CHANNEL` if Chrome is unavailable. This imports 12 synthetic members per run and blocks requests to external origins to verify offline operation. It does not prove physical camera hardware works; rehearse that on the exam laptop.

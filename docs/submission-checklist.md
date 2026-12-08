@@ -1,5 +1,40 @@
 # Submission readiness and external evidence
 
+## Lab Exam 2 tracker — checked 9 December 2026
+
+Checked boxes mean observed evidence exists; unchecked boxes still require acceptance or external work. See verification.md for the limits of the automated rehearsal.
+
+### A. Working MVP
+- [x] Main membership-to-attendance flow rehearsed end to end against fresh MySQL on 9 December 2026, with external browser requests blocked.
+- [x] Membership activation/renewal and QR attendance validation work beyond CRUD; 62 PHP tests pass.
+- [x] Staff, coach and member login/access control covered by automated tests. In RushFit, staff is the administrative role; members/coaches must be denied staff URLs.
+- [x] CSV import accepts valid records and reports bad rows; automated import tests pass.
+- [x] Main-flow validation covered by automated tests.
+- [ ] Client-approved imported demo records: the supplied 12-member CSV is synthetic, not verified client data.
+
+### B. Plan
+- [x] User stories exist as GitHub Issues #1–#3 (confirmed through GitHub API).
+- [ ] GitHub Project Kanban with To do, In progress and Done. Current credential lacks project scope; browser is signed out.
+- [x] Client business rules documented in docs/business-rules.md; client confirmation remains outstanding.
+
+### C. Code
+- [x] Shared GitHub repository exists and contains the application.
+- [ ] Feature branch merged through a PR: PR #4 exists as a draft and remains unmerged.
+- [ ] Genuine teammate review comment on each feature PR: PR #4 has no submitted reviews; team must provide review evidence.
+- [ ] Every member has contributions across several weeks: available history does not establish this for every member.
+- [x] README explains purpose, main flow and setup.
+
+### D. Build
+- [x] Web-app Dockerfile exists and builds.
+- [x] Compose starts app and local MySQL together.
+- [x] Fresh isolated database automatically migrates and seeds on startup; repeated locally on 9 December 2026. A second physical clean computer was not used.
+
+### E. Test
+- [x] Automated tests cover working membership, attendance and coach workflow logic.
+- [x] Edge cases cover exact expiry, repeated payment approval, decimal prices and schedule boundaries.
+- [x] GitHub Actions is configured for every push and pull request on the feature branch.
+- [ ] Latest CI on main is green: GitHub API currently returns no main-branch workflow runs. Requires reviewed merge and a successful run.
+
 ## Implemented evidence
 - Main flow, roles, robust CSV import, temporary-password access, validation and logic tests.
 - Docker app + local database and GitHub Actions push/PR workflow.
