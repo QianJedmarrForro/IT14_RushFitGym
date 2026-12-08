@@ -16,3 +16,11 @@
 - Draft PR and branch CI must be verified after push. A teammate must provide a genuine review before merging; main CI can only be verified after merge.
 - Physical camera access was not exercised by the automated image-upload test; rehearse on the exam laptop.
 - Confirm the documented proposal changes, official team label, client data and submission deadline. Rotating time-sensitive QR and email inquiries remain Final scope.
+
+## Published review evidence
+- Draft PR: https://github.com/QianJedmarrForro/IT14_RushFitGym/pull/4
+- Verified commit: 993adc6079416c403df3346ebdef22e4c946cdb2
+- Feature-branch CI passed: https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48182121356
+- Pull-request CI passed: https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48182131414
+- Initial CI lacked a generated application key; workflow preparation was corrected and both latest runs passed.
+- This is branch/PR evidence; main remains unchanged pending real teammate review and merge.
