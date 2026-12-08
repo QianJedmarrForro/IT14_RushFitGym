@@ -12,8 +12,10 @@
 </head>
 <body>
 @php
-    $plans=['basic_monthly'=>'Basic Monthly','quarterly_standard'=>'Quarterly Standard','annual_vip'=>'Annual VIP'];
+    $plans=\App\Models\MembershipPlan::query()->pluck('name','slug')->all();
     $isApproved=$member->approval_status==='approved';
+    $isActive=$member->hasActiveMembership();
+    $accessStatus=$isActive ? 'Active' : ($isApproved ? ($member->membership_ends_at ? 'Expired' : 'Awaiting payment') : ucfirst($member->approval_status));
     $hasCoach=$member->coaching_preference!=='self_guided';
     $coachRequest=$member->latestCoachRequest;
 @endphp
@@ -27,13 +29,13 @@
         <section class="summary" aria-label="Membership summary">
             <article class="card summary-card"><span>Member ID</span><strong>{{ $member->member_id }}</strong></article>
             <article class="card summary-card"><span>Plan</span><strong>{{ $plans[$member->membership_plan] ?? 'Not selected' }}</strong></article>
-            <article class="card summary-card"><span>Status</span><strong class="status-{{ $isApproved ? 'active' : 'pending' }}">{{ $isApproved ? 'Active' : 'Pending' }}</strong></article>
+            <article class="card summary-card"><span>Status</span><strong class="status-{{ $isActive ? 'active' : 'pending' }}">{{ $accessStatus }}</strong></article>
         </section>
 
-        @if($isApproved)
+        @if($isActive)
             <section class="card qr-panel" id="memberPass" data-member-id="{{ $member->member_id }}">
                 <div class="qr-frame"><div id="qrCode" aria-label="Membership QR code"></div><div class="qr-person">{{ $member->name }}<small>{{ $member->member_id }}</small></div></div>
-                <div class="qr-copy"><p class="kicker">Active gym access</p><h2>Your membership QR</h2><div class="member-name">{{ $member->name }}</div><p class="validity">{{ $plans[$member->membership_plan] ?? 'Membership' }} · {{ $member->membership_ends_at ? 'Valid through '.$member->membership_ends_at->format('M j, Y') : 'Active membership' }}</p><p class="instruction">Present this QR at the gym entrance. Click the button below to save a personalized copy.</p><button class="lime-button" id="downloadQr" type="button">Download membership QR</button></div>
+                <div class="qr-copy"><p class="kicker">Active gym access</p><h2>Your membership QR</h2><div class="member-name">{{ $member->name }}</div><p class="validity">{{ $plans[$member->membership_plan] ?? 'Membership' }} · {{ $member->membership_ends_at ? 'Valid through '.$member->membership_ends_at->timezone('Asia/Manila')->format('M j, Y g:i A') : 'Active membership' }}</p><p class="instruction">Present this QR at the gym entrance. Click the button below to save a personalized copy.</p><button class="lime-button" id="downloadQr" type="button">Download membership QR</button></div>
             </section>
         @endif
 
@@ -56,10 +58,12 @@
     </main>
 </div>
 
-@if(session('onboarding_submitted'))<dialog class="dialog" id="approvalDialog"><div class="dialog-body"><h2>Waiting for admin approval</h2><p>Your membership application was submitted. You can use the portal now, but the QR pass appears only after an administrator approves your account.</p><button class="lime-button" id="closeDialog" type="button">Continue to member portal</button></div></dialog><script>var d=document.getElementById('approvalDialog');if(d.showModal){d.showModal()}else{d.setAttribute('open','')}document.getElementById('closeDialog').onclick=function(){d.close()}</script>@endif
+@if(session('onboarding_submitted'))<dialog class="dialog" id="approvalDialog"><div class="dialog-body"><h2>Waiting for admin approval</h2><p>Your membership application was submitted. You can use the portal now, but the QR pass appears only after an administrator approves your account.</p><button class="lime-button" id="closeDialog" type="button">Continue to member portal</button></div></dialog><script>var approvalDialog=document.getElementById('approvalDialog');if(approvalDialog.showModal){approvalDialog.showModal()}else{approvalDialog.setAttribute('open','')}document.getElementById('closeDialog').onclick=function(){approvalDialog.close()}</script>@endif
 
-@if($isApproved)
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>(function(){var box=document.getElementById('qrCode');if(typeof QRCode!=='undefined'){new QRCode(box,{text:document.getElementById('memberPass').dataset.memberId,width:250,height:250,colorDark:'#000000',colorLight:'#ffffff'})}document.getElementById('downloadQr').addEventListener('click',function(){var canvas=box.querySelector('canvas'),img=box.querySelector('img'),url=canvas?canvas.toDataURL('image/png'):(img?img.src:null);if(!url)return;var a=document.createElement('a');a.href=url;a.download='rush-membership-{{ $member->member_id }}.png';a.click()})})();</script>
+@if(!$isApproved)
+<section class="card info-card"><h2>Waiting for administrator approval</h2><p>Your membership application is being reviewed. Your QR pass will appear after application approval and cash-payment confirmation.</p></section>
+<!-- QR generator only loads for active access. -->
+@elseif($isActive)
+@vite('resources/js/member-qr.js')
 @endif
 </body></html>

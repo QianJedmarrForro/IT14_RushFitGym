@@ -29,7 +29,8 @@ class AccountController extends Controller
 
     public function updatePassword(UpdateAccountPasswordRequest $request): RedirectResponse
     {
-        $request->user()->update(['password' => $request->validated('password')]);
+        $request->user()->update(['password' => $request->validated('password'), 'must_change_password' => false]);
+        $request->session()->regenerate();
 
         return back()->with('status', 'Your password was changed successfully.');
     }

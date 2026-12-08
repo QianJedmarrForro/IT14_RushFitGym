@@ -9,6 +9,7 @@ use App\Notifications\AttendanceCheckedIn;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AttendanceController extends Controller
@@ -56,6 +57,7 @@ class AttendanceController extends Controller
         }
 
         $result = DB::transaction(function () use ($member, $request): array {
+            $member = User::query()->lockForUpdate()->findOrFail($member->id);
             $openVisit = Attendance::query()
                 ->where('user_id', $member->id)
                 ->whereNull('checked_out_at')
@@ -70,6 +72,10 @@ class AttendanceController extends Controller
                 ]);
 
                 return ['attendance' => $openVisit->fresh(), 'action' => 'checked_out'];
+            }
+
+            if (! $member->hasActiveMembership()) {
+                throw ValidationException::withMessages(['member_id' => 'Membership is unpaid or expired. Confirm payment before check-in.']);
             }
 
             $attendance = Attendance::query()->create([

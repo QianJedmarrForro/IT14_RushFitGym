@@ -1,0 +1,13 @@
+full_name,email,phone,date_of_birth,gender,fitness_goal,membership_plan,payment_method,coaching_preference,available_days,available_from,available_until,emergency_contact_name,emergency_contact_phone
+Ana Cruz,ana.cruz@example.com,09171234001,1995-04-12,female,weight_loss,basic_monthly,cash,personal,"monday,wednesday,friday",08:00,18:00,Marco Cruz,09171234002
+Ben Lim,ben.lim@example.com,09171234003,1992-09-20,male,muscle_gain,quarterly_standard,cash,personal,"tuesday,thursday,saturday",10:00,20:00,Liza Lim,09171234004
+Cara Tan,cara.tan@example.com,09171234005,1988-01-15,female,strength_conditioning,annual_vip,cash,group,"monday,tuesday,thursday",07:00,17:00,Joel Tan,09171234006
+Diego Santos,diego.santos@example.com,09171234007,1999-06-30,male,endurance_cardio,basic_monthly,cash,self_guided,"wednesday,friday,sunday",09:00,19:00,Elena Santos,09171234008
+Ella Reyes,ella.reyes@example.com,09171234009,1996-11-08,female,general_wellness,quarterly_standard,cash,group,"monday,wednesday,saturday",11:00,21:00,Nico Reyes,09171234010
+Felix Garcia,felix.garcia@example.com,09171234011,1990-02-24,male,muscle_gain,annual_vip,cash,personal,"tuesday,thursday,friday",08:30,18:30,Mariel Garcia,09171234012
+Grace Villanueva,grace.villanueva@example.com,09171234013,2001-07-19,female,weight_loss,basic_monthly,cash,personal,"monday,thursday,sunday",07:30,16:30,Oscar Villanueva,09171234014
+Hugo Navarro,hugo.navarro@example.com,09171234015,1985-12-05,male,strength_conditioning,quarterly_standard,cash,group,"wednesday,friday,saturday",12:00,20:30,Paula Navarro,09171234016
+Iris Mendoza,iris.mendoza@example.com,09171234017,1997-03-27,female,general_wellness,basic_monthly,cash,self_guided,"monday,tuesday,friday",09:00,17:00,Renato Mendoza,09171234018
+Jonas Flores,jonas.flores@example.com,09171234019,1993-08-11,male,endurance_cardio,annual_vip,cash,personal,"tuesday,thursday,sunday",08:00,19:00,Mina Flores,09171234020
+Kyla Ramos,kyla.ramos@example.com,09171234021,2000-10-02,female,weight_loss,quarterly_standard,cash,group,"monday,wednesday,friday",10:30,20:00,Paolo Ramos,09171234022
+Luis Bautista,luis.bautista@example.com,09171234023,1987-05-16,male,general_wellness,basic_monthly,cash,self_guided,"saturday,sunday",09:00,15:00,Tina Bautista,09171234024

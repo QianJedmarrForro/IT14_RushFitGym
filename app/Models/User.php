@@ -17,15 +17,23 @@ use Illuminate\Notifications\Notifiable;
     'name', 'email', 'password', 'phone', 'role', 'specialty', 'coach_schedule',
     'available_for_assignments', 'member_id', 'fitness_goal',
     'date_of_birth', 'gender', 'emergency_contact_name', 'emergency_contact_phone',
-    'available_days', 'available_from', 'available_until', 'membership_plan',
+    'available_days', 'available_from', 'available_until', 'membership_plan', 'payment_method',
     'membership_ends_at', 'coaching_preference', 'coach_id', 'approval_status', 'onboarding_completed_at',
-    'approved_at', 'approved_by',
+    'approved_at', 'approved_by', 'must_change_password',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public function hasActiveMembership(): bool
+    {
+        return $this->role === 'member'
+            && $this->approval_status === 'approved'
+            && $this->membership_ends_at !== null
+            && $this->membership_ends_at->isFuture();
+    }
 
     /** @return BelongsTo<User, $this> */
     public function coach(): BelongsTo
@@ -89,6 +97,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'must_change_password' => 'boolean',
             'approved_at' => 'datetime',
             'available_days' => 'array',
             'available_for_assignments' => 'boolean',

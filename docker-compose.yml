@@ -1,0 +1,50 @@
+services:
+  app:
+    image: rushfit-gym:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${RUSHFIT_PORT:-8000}:8000"
+    volumes:
+      - rushfit-storage:/var/www/html/storage
+    environment:
+      APP_NAME: RushFit Gym
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:${RUSHFIT_PORT:-8000}
+      APP_KEY: ${APP_KEY:-}
+      DB_CONNECTION: mysql
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_DATABASE: rushfit
+      DB_USERNAME: rushfit
+      DB_PASSWORD: rushfit
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: rushfit
+      MYSQL_USER: rushfit
+      MYSQL_PASSWORD: rushfit
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "${RUSHFIT_DB_PORT:-3307}:3306"
+    volumes:
+      - rushfit-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql --protocol=TCP -h 127.0.0.1 -u rushfit -prushfit rushfit -e 'SELECT 1' >/dev/null 2>&1"]
+      start_period: 20s
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  rushfit-mysql:
+  rushfit-storage:

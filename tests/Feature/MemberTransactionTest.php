@@ -50,6 +50,7 @@ class MemberTransactionTest extends TestCase
         $transaction = MembershipTransaction::factory()->create([
             'user_id' => $member->id,
             'membership_plan' => 'quarterly_standard',
+            'duration_days' => 90,
         ]);
 
         $previousEnd = $member->membership_ends_at;
@@ -59,7 +60,7 @@ class MemberTransactionTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame('paid', $transaction->refresh()->status);
-        $this->assertTrue($member->refresh()->membership_ends_at->greaterThan($previousEnd->addMonths(2)));
+        $this->assertTrue($member->refresh()->membership_ends_at->equalTo($previousEnd->copy()->addDays(90)));
     }
 
     public function test_member_cannot_submit_a_non_cash_renewal(): void

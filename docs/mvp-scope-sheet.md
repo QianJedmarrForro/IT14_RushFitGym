@@ -1,0 +1,32 @@
+# RushFit Gym MVP Scope Sheet
+
+System/client: RushFit Gym Member and Attendance Portal / RushFit Gym.
+Team working label: RushFit Gym project team. Members from the saved November 2026 proposal: Fritz Andrei E. Besagas, Qian Jedmarr G. Forro, Jose Joenard L. Loja, and Shawn Harry D. Yuson. Confirm the official team label before submission.
+
+## Main flow
+1. Staff imports client-format CSV; member receives a temporary password privately and changes it at login.
+2. Staff approves the application, then separately confirms collected cash on Payments.
+3. Paid membership activates for the exact purchased duration. Member opens the locally generated QR pass.
+4. Staff scans camera/image QR or enters the member ID to check in/out; member views attendance history.
+
+## Feature status
+| Feature | Status | Evidence/qualification |
+| --- | --- | --- |
+| Main flow | Implemented | PHP end-to-end test; MySQL/browser rehearsal recorded separately |
+| Logic 1: payment and expiry | Implemented | Decimal price/day snapshot, renewal extension, single processing |
+| Logic 2: approval workflow | Implemented | Separate application/payment approval, stale-decision protection |
+| Logic 3: attendance | Implemented | Real local QR decode, expiry validation, check-in/out |
+| Roles | Implemented | Staff/coach/member server-side protection |
+| CSV import | Implemented | Valid rows preserved, numbered rejection reasons, temporary credentials |
+| Form validation | Implemented | Required formats and availability boundaries |
+| Docker | Implemented | App/MySQL, automatic migrations, persistent data/key |
+| Tests and CI | Partial | Local suite passes; remote workflow and main merge must be verified |
+
+## Left for the Final
+Rotating time-sensitive QR codes, report PDFs/exports, coach-member email inquiries/SMS, richer dashboards, deployment, monitoring, tagged releases and production hardening.
+
+## Changes from proposal
+Compared with the saved November 2026 proposal, this MVP uses static member-ID QR codes with live database expiry validation rather than rotating time-sensitive codes. It supports cash confirmation rather than a broader external-proof workflow, and defers email inquiries and richer reports. These changes focus the exam on a tested membership-to-attendance flow. Team/client approval of these scope changes remains to be confirmed.
+
+## ERD
+Embedded in the one-page PDF; detailed version in erd.md. Domain tables: users, membership_plans, membership_transactions, attendances, coach_assignment_requests, coach_schedule_update_requests and notifications.

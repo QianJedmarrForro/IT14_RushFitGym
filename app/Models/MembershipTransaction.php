@@ -7,19 +7,19 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'user_id', 'reference', 'type', 'membership_plan', 'amount', 'payment_method',
-    'status', 'submitted_at', 'processed_at', 'processed_by',
+    'status', 'submitted_at', 'processed_at', 'processed_by', 'duration_days',
 ])]
 class MembershipTransaction extends Model
 {
     /** @use HasFactory<MembershipTransactionFactory> */
     use HasFactory;
 
-    /** @return array<string, array{label: string, amount: int, months: int, image: string}> */
+    /** @return array<string, array{label: string, amount: string, duration_days: int, image: string}> */
     public static function plans(): array
     {
         if (Schema::hasTable('membership_plans')) {
@@ -30,28 +30,31 @@ class MembershipTransaction extends Model
                 ->mapWithKeys(fn (MembershipPlan $plan): array => [
                     $plan->slug => [
                         'label' => $plan->name,
-                        'amount' => (int) $plan->price,
-                        'months' => max(1, (int) round($plan->duration_days / 30)),
+                        'amount' => $plan->price,
+                        'duration_days' => $plan->duration_days,
                         'image' => $plan->imagePath(),
                     ],
                 ])->all();
         }
 
         return [
-            'basic_monthly' => ['label' => 'Basic Monthly', 'amount' => 1200, 'months' => 1, 'image' => '/images/membership-plans/basic-monthly.png'],
-            'quarterly_standard' => ['label' => 'Quarterly Standard', 'amount' => 3200, 'months' => 3, 'image' => '/images/membership-plans/quarterly-standard.png'],
-            'annual_vip' => ['label' => 'Annual VIP', 'amount' => 10800, 'months' => 12, 'image' => '/images/membership-plans/annual-vip.png'],
+            'basic_monthly' => ['label' => 'Basic Monthly', 'amount' => 1200, 'duration_days' => 30, 'image' => '/images/membership-plans/basic-monthly.png'],
+            'quarterly_standard' => ['label' => 'Quarterly Standard', 'amount' => 3200, 'duration_days' => 90, 'image' => '/images/membership-plans/quarterly-standard.png'],
+            'annual_vip' => ['label' => 'Annual VIP', 'amount' => 10800, 'duration_days' => 365, 'image' => '/images/membership-plans/annual-vip.png'],
         ];
     }
 
     public static function pendingFor(User $member, string $type, string $plan): self
     {
+        $selectedPlan = MembershipPlan::query()->where('slug', $plan)->where('is_active', true)->firstOrFail();
+
         return self::create([
             'user_id' => $member->id,
             'reference' => 'RFG-'.now()->format('Ymd').'-'.Str::upper(Str::random(6)),
             'type' => $type,
             'membership_plan' => $plan,
-            'amount' => self::plans()[$plan]['amount'],
+            'amount' => $selectedPlan->price,
+            'duration_days' => $selectedPlan->duration_days,
             'payment_method' => 'cash',
             'status' => 'pending',
             'submitted_at' => now(),

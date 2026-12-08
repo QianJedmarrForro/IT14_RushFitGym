@@ -1,58 +1,112 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RushFit Gym
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+RushFit Gym is a Laravel MVP for managing gym membership applications, staff approvals, cash membership payments, coach requests, coach availability, and QR-based attendance.
 
-## About Laravel
+## Main MVP flow
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. A member creates an account or staff imports member records from CSV.
+2. A registered member completes onboarding; imported members already have those details and must change their temporary password at first login.
+3. Staff reviews the application and approves the member.
+4. Staff approves the pending membership transaction, which activates or extends the membership.
+5. Staff scans the member QR pass to check the member in or out.
+6. The member sees membership status and attendance history in the member portal.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Supporting logic includes coach assignment requests, coach approval/decline, coach schedule approval, duplicate pending renewal prevention, and role-level access control.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Roles
 
-## Learning Laravel
+- Staff: member approval, payment approval, plans, coach approval, attendance scanning, and CSV import.
+- Coach: assigned-member view, member requests, and availability submissions.
+- Member: registration, onboarding, membership transactions, coach requests, profile, and attendance history.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Every staff, coach, and member route is protected by authentication and role middleware. A user who types a URL for another role receives `403 Forbidden`.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Local setup
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Requirements: PHP 8.5+, Composer, Node.js 22+, and npm.
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm install
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Open <http://localhost:8000>. Demo accounts are seeded by `php artisan db:seed`.
 
-## Contributing
+| Role | Email | Password |
+| --- | --- | --- |
+| Staff | `admin@rushgym.test` | `RushAdmin123!` |
+| Coach | `coach@rushgym.test` | `RushCoach123!` |
+| Member | `member@rushgym.test` | `RushMember123!` |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Docker setup
 
-## Code of Conduct
+Docker starts the Laravel app and a MySQL 8 database together. Compose waits for a successful TCP database query, then runs migrations and seeds missing demo accounts. Restarts preserve existing account progress and passwords. If `APP_KEY` is not supplied, a generated key persists in the storage volume.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```powershell
+docker compose up --build
+```
 
-## Security Vulnerabilities
+Open <http://localhost:8000>. Stop the services with `docker compose down`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Prepare images while online. For the offline exam run `docker compose up --no-build --pull never -d`. A first build needs internet. See [offline transfer and rehearsal](docs/panel-test-cases.md). Use `RUSHFIT_PORT` and `RUSHFIT_DB_PORT` to avoid port conflicts. Never use `down -v` on a database whose records you need.
 
-## License
+## CSV import
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Staff can open **Import members** in the administration sidebar or visit `/admin/members/import`. Download or copy [`docs/sample-members.csv`](docs/sample-members.csv) as the clean sample.
+
+The importer requires the exact header row in the sample. Each valid row creates a pending member and a pending registration payment. Invalid rows are reported with their CSV row number and reason; valid rows in the same file are still imported. Duplicate emails, malformed dates, missing required values, incorrect formats, and extra columns are rejected.
+
+After importing, staff privately gives each member the unique temporary password shown in the result. It must be changed before using the portal. Lost credentials can be replaced through **Members → Issue login password** after identity verification. That action invalidates the old password and sessions.
+
+## Membership and attendance rules
+
+Application approval does not confirm payment. Staff confirms collected cash on **Payments**. Each purchase snapshots its decimal price and exact duration in days. Renewals extend from a future expiry, otherwise from now. A payment cannot be processed twice.
+
+Only approved members with a future expiry can start a visit. Expiry is an exclusive instant; an existing visit can still be checked out after expiry. **Scan attendance** supports camera scanning, QR image upload and manual/USB-scanner input. Camera scanning requires localhost or HTTPS; image/manual input is the fallback. QR generation and decoding are bundled locally.
+
+## Three panel boundary inputs
+
+| Input | Expected result | Automated evidence |
+| --- | --- | --- |
+| Availability `07:00–07:01` or `20:59–21:00` | Accepted; outside gym hours or equal start/end is rejected | `MvpMembershipRulesTest` / `MemberAvailabilityNotificationTest` |
+| Scan exactly at membership expiry, with no open visit | Rejected; one second before expiry succeeds; an existing visit can check out afterward | `MvpMembershipRulesTest` |
+| Seven-day plan priced PHP 350.50 paid Jan 31, 2026 at 08:00 UTC | PHP 350.50 retained; expiry Feb 7 at 08:00 UTC; approving twice cannot extend it again | `MvpMembershipRulesTest` |
+
+## Tests and CI
+
+Run the full suite with:
+
+```powershell
+php artisan test
+npm test
+npm run build
+```
+
+GitHub Actions runs PHP and QR JavaScript tests on every push and pull request, builds frontend assets, and validates Docker configuration. Check the actual Actions result before declaring CI green.
+
+For a repeatable Chrome browser rehearsal, start a **disposable**, seeded Docker instance on port 8014, then run `node tests/browser/mvp.mjs`. Set `MVP_BASE_URL` for another disposable instance and `PLAYWRIGHT_CHANNEL` if Chrome is unavailable. This imports 12 synthetic members per run and blocks requests to external origins to verify offline operation. It does not prove physical camera hardware works; rehearse that on the exam laptop.
+
+## Project evidence
+
+- [Business rules](docs/business-rules.md)
+- [MVP scope sheet](docs/mvp-scope-sheet.md)
+- [One-page fillable Scope Sheet PDF with ERD](docs/mvp-scope-sheet.pdf)
+- [Submission readiness checklist](docs/submission-checklist.md)
+- [Panel test cases](docs/panel-test-cases.md)
+- [ERD summary](docs/erd.md)
+- [Clean sample import file](docs/sample-members.csv)
+- [Lab guide comparison design](docs/superpowers/specs/2026-12-08-mvp-hardening-design.md)
+
+## Current GitHub work
+
+- [Imported-member access story](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/1)
+- [Membership and attendance story](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/2)
+- [Build, test and evidence story](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/3)
+- [Verification record](docs/verification.md)
+
+The saved November 2026 proposal calls for rotating time-sensitive QR codes and coach/member email inquiries. This MVP uses static member-ID QR with live subscription checks; those additional features are explicitly deferred in the Scope Sheet for team/client confirmation.
