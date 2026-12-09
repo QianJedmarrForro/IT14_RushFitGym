@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class WelcomePageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_welcome_page_leads_to_login_and_registration(): void
     {
         $this->get(route('welcome'))

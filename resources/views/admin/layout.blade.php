@@ -21,8 +21,11 @@
         </a>
         <nav class="admin-nav" aria-label="Administration">
             <p class="admin-nav-label">ADMINISTRATION</p>
+<a href="{{ route('admin.payments.index') }}">Payments</a>
+<a href="{{ route('admin.attendance.scanner') }}">Scan attendance</a>
             <a class="{{ $active === 'overview' ? 'active' : '' }}" href="{{ route('admin.overview') }}">Dashboard</a>
             <a class="{{ $active === 'members' ? 'active' : '' }}" href="{{ route('admin.members.index') }}">Members</a>
+            <a class="{{ $active === 'member-import' ? 'active' : '' }}" href="{{ route('admin.member-import.create') }}">Import members</a>
             <a class="{{ $active === 'coaches' ? 'active' : '' }}" href="{{ route('admin.coaches.index') }}">Coaches</a>
             <a class="{{ $active === 'plans' ? 'active' : '' }}" href="{{ route('admin.plans.index') }}">Plans</a>
             <a class="{{ $active === 'reviews' ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">Approval reviews</a>

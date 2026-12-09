@@ -24,6 +24,7 @@ class MembershipTransactionFactory extends Factory
             'type' => 'renewal',
             'membership_plan' => 'basic_monthly',
             'amount' => 1200,
+            'duration_days' => 30,
             'payment_method' => 'cash',
             'status' => 'pending',
             'submitted_at' => now(),

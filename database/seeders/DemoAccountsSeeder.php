@@ -16,7 +16,7 @@ class DemoAccountsSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::updateOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => 'admin@rushgym.test'],
             [
                 'name' => 'Rush Gym Admin',
@@ -27,7 +27,7 @@ class DemoAccountsSeeder extends Seeder
             ],
         );
 
-        $coach = User::updateOrCreate(
+        $coach = User::firstOrCreate(
             ['email' => 'coach@rushgym.test'],
             [
                 'name' => 'Coach Maya Santos',
@@ -40,7 +40,7 @@ class DemoAccountsSeeder extends Seeder
             ],
         );
 
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => 'member@rushgym.test'],
             [
                 'name' => 'Demo Member',

@@ -709,7 +709,7 @@
                     @foreach ($plans as $slug => $plan)
                         <label class="plan-card">
                             <input type="radio" name="membership_plan" value="{{ $slug }}" {{ old('membership_plan', $member?->membership_plan) === $slug ? 'checked' : '' }} required>
-                            <span class="plan-content"><span class="plan-image" style="background-image:url('{{ $plan['image'] }}')"></span><span class="plan-name">{{ $plan['label'] }}</span><span class="plan-price">₱{{ number_format($plan['amount']) }} <small>/ {{ $plan['months'] }} {{ Str::plural('month', $plan['months']) }}</small></span><span class="plan-features"><span>Full gym access</span><span>Member QR pass</span><span>Locker room access</span></span></span>
+                            <span class="plan-content"><span class="plan-image" style="background-image:url('{{ $plan['image'] }}')"></span><span class="plan-name">{{ $plan['label'] }}</span><span class="plan-price">₱{{ number_format((float)$plan['amount'], 2) }} <small>/ {{ $plan['duration_days'] }} {{ Str::plural('day', $plan['duration_days']) }}</small></span><span class="plan-features"><span>Full gym access</span><span>Member QR pass</span><span>Locker room access</span></span></span>
                         </label>
                     @endforeach
                 </div>

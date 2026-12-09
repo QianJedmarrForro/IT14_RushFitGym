@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\MembershipTransaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -9,6 +10,19 @@ use Tests\TestCase;
 class MemberRegistrationApprovalTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_failed_registration_payment_rolls_back_the_account(): void
+    {
+        MembershipTransaction::creating(function (): void {
+            throw new \RuntimeException('Simulated payment storage failure');
+        });
+        try {
+            $this->post(route('register.store'), $this->registrationData())->assertStatus(500);
+            $this->assertDatabaseMissing('users', ['email' => 'new.member@example.com']);
+        } finally {
+            MembershipTransaction::flushEventListeners();
+        }
+    }
 
     public function test_member_registration_creates_pending_account_and_redirects_to_portal(): void
     {
@@ -26,7 +40,12 @@ class MemberRegistrationApprovalTest extends TestCase
         $this->assertSame('pending', $member->approval_status);
         $this->assertSame('RFG-'.str_pad((string) $member->id, 6, '0', STR_PAD_LEFT), $member->member_id);
         $this->assertSame('quarterly_standard', $member->membership_plan);
-        $this->assertSame($coach->id, $member->coach_id);
+        $this->assertNull($member->coach_id);
+        $this->assertDatabaseHas('coach_assignment_requests', [
+            'member_id' => $member->id,
+            'coach_id' => $coach->id,
+            'status' => 'pending',
+        ]);
     }
 
     public function test_pending_member_sees_status_and_can_open_profile(): void

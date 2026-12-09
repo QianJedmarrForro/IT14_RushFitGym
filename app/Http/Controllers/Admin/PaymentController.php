@@ -5,9 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MembershipTransaction;
 use App\Notifications\PortalAlert;
-use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PaymentController extends Controller
@@ -24,34 +25,41 @@ class PaymentController extends Controller
 
     public function approve(Request $request, MembershipTransaction $transaction): RedirectResponse
     {
-        if ($transaction->status !== 'pending') {
-            return back()->withErrors(['payment' => 'This payment has already been processed.']);
-        }
-
-        $transaction->update(['status' => 'paid', 'processed_at' => now(), 'processed_by' => $request->user()->id]);
-
-        $member = $transaction->member;
-        $start = $member->membership_ends_at !== null && $member->membership_ends_at->isFuture()
-            ? Carbon::instance($member->membership_ends_at)
-            : now();
-        $months = MembershipTransaction::plans()[$transaction->membership_plan]['months'];
-        $member->update([
-            'membership_plan' => $transaction->membership_plan,
-            'membership_ends_at' => $start->copy()->addMonthsNoOverflow($months),
-        ]);
-        $member->notify(new PortalAlert('Payment approved', $transaction->reference.' was approved. Your membership now ends '.$member->membership_ends_at->format('M j, Y').'.', route('member.transactions', absolute: false)));
+        DB::transaction(function () use ($request, $transaction): void {
+            $member = $transaction->member()->lockForUpdate()->firstOrFail();
+            $payment = MembershipTransaction::query()->lockForUpdate()->findOrFail($transaction->id);
+            if ($payment->status !== 'pending') {
+                throw ValidationException::withMessages(['payment' => 'This payment has already been processed.']);
+            }
+            if ($member->approval_status !== 'approved') {
+                throw ValidationException::withMessages(['payment' => 'Approve the member application before confirming cash payment.']);
+            }
+            if (! $payment->duration_days) {
+                throw ValidationException::withMessages(['payment' => 'This legacy payment has no plan duration. Contact staff to correct the record before approval.']);
+            }
+            $start = $member->membership_ends_at?->isFuture() ? $member->membership_ends_at->copy() : now();
+            $member->update([
+                'membership_plan' => $payment->membership_plan,
+                'membership_ends_at' => $start->addDays($payment->duration_days),
+            ]);
+            $payment->update(['status' => 'paid', 'processed_at' => now(), 'processed_by' => $request->user()->id]);
+            $member->notify(new PortalAlert('Payment approved', $payment->reference.' was approved. Your membership now ends '.$member->membership_ends_at->format('M j, Y H:i').'.', route('member.transactions', absolute: false)));
+        });
 
         return back()->with('status', $transaction->reference.' was marked paid.');
     }
 
     public function decline(Request $request, MembershipTransaction $transaction): RedirectResponse
     {
-        if ($transaction->status !== 'pending') {
-            return back()->withErrors(['payment' => 'This payment has already been processed.']);
-        }
-
-        $transaction->update(['status' => 'declined', 'processed_at' => now(), 'processed_by' => $request->user()->id]);
-        $transaction->member->notify(new PortalAlert('Payment declined', $transaction->reference.' was declined. Please contact the front desk.', route('member.transactions', absolute: false)));
+        DB::transaction(function () use ($request, $transaction): void {
+            $transaction->member()->lockForUpdate()->firstOrFail();
+            $payment = MembershipTransaction::query()->lockForUpdate()->findOrFail($transaction->id);
+            if ($payment->status !== 'pending') {
+                throw ValidationException::withMessages(['payment' => 'This payment has already been processed.']);
+            }
+            $payment->update(['status' => 'declined', 'processed_at' => now(), 'processed_by' => $request->user()->id]);
+            $payment->member->notify(new PortalAlert('Payment declined', $payment->reference.' was declined. Please contact the front desk.', route('member.transactions', absolute: false)));
+        });
 
         return back()->with('status', $transaction->reference.' was declined.');
     }

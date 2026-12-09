@@ -44,6 +44,7 @@ class MemberAttendanceHistoryTest extends TestCase
             'role' => 'member',
             'approval_status' => 'approved',
             'member_id' => 'RFG-000321',
+            'membership_ends_at' => now()->addDays(30),
         ]);
 
         $this->actingAs($staff)
@@ -102,6 +103,18 @@ class MemberAttendanceHistoryTest extends TestCase
         $this->actingAs($staff)
             ->postJson(route('admin.attendance.scan'), ['member_id' => $member->member_id])
             ->assertUnprocessable();
+
+        $this->assertDatabaseEmpty('attendances');
+    }
+
+    public function test_unknown_member_id_is_rejected_without_creating_attendance(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff', 'approval_status' => 'approved']);
+
+        $this->actingAs($staff)
+            ->postJson(route('admin.attendance.scan'), ['member_id' => 'RFG-NOT-REAL'])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'This QR pass is invalid or the membership is not approved.');
 
         $this->assertDatabaseEmpty('attendances');
     }

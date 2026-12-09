@@ -16,7 +16,7 @@
     </div>
     <div class="admin-card admin-table-wrap">
         <table class="admin-table">
-            <thead><tr><th>Member</th><th>Member ID</th><th>Plan</th><th>Status</th><th>Coach</th><th>Contact</th></tr></thead>
+            <thead><tr><th>Member</th><th>Member ID</th><th>Plan</th><th>Status</th><th>Coach</th><th>Contact</th><th>Login access</th></tr></thead>
             <tbody>
             @forelse($members as $member)
                 <tr>
@@ -26,9 +26,10 @@
                     <td><span class="admin-badge {{ $member->approval_status === 'approved' ? 'active' : 'pending' }}">{{ ucfirst($member->approval_status) }}</span></td>
                     <td>{{ $member->coach?->name ?? 'No coach' }}</td>
                     <td>{{ $member->phone ?? '—' }}</td>
+<td><form method="POST" action="{{ route('admin.members.credentials', $member) }}" onsubmit="return confirm('Verify this member’s identity before issuing a new temporary password. Existing sessions will end. Continue?')">@csrf<button class="admin-btn" type="submit">Issue login password</button></form></td>
                 </tr>
             @empty
-                <tr><td class="admin-empty" colspan="6">No member records found.</td></tr>
+                <tr><td class="admin-empty" colspan="7">No member records found.</td></tr>
             @endforelse
             </tbody>
         </table>
@@ -47,7 +48,7 @@
     </form>
     <div class="admin-card admin-table-wrap">
         <table class="admin-table">
-            <thead><tr><th>User</th><th>Role</th><th>Linked record</th><th>Contact</th></tr></thead>
+            <thead><tr><th>User</th><th>Role</th><th>Linked record</th><th>Contact</th><th>Login access</th></tr></thead>
             <tbody>
             @forelse($users as $user)
                 <tr><td><strong>{{ $user->name }}</strong><div class="sub">{{ $user->email }}</div></td><td><span class="admin-badge">{{ ucfirst($user->role) }}</span></td><td>{{ $user->member_id ?? ($user->specialty ?? '—') }}</td><td>{{ $user->phone ?? '—' }}</td></tr>

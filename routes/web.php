@@ -1,15 +1,17 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
-use App\Http\Controllers\Admin\MemberController as AdminMemberController;
-use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\CoachController as AdminCoachController;
 use App\Http\Controllers\Admin\CoachScheduleUpdateController;
+use App\Http\Controllers\Admin\MemberController as AdminMemberController;
+use App\Http\Controllers\Admin\MemberCredentialController;
+use App\Http\Controllers\Admin\MemberImportController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CoachPortalController;
 use App\Http\Controllers\MemberAvailabilityController;
 use App\Http\Controllers\MemberOnboardingController;
@@ -44,7 +46,10 @@ Route::prefix('admin')->middleware(['auth', 'role:staff'])->group(function () {
     Route::get('/scan-qr', [AdminAttendanceController::class, 'scanner'])->name('admin.attendance.scanner');
     Route::post('/attendance/scan', [AdminAttendanceController::class, 'scan'])->name('admin.attendance.scan');
     Route::get('/members', [AdminMemberController::class, 'index'])->name('admin.members.index');
+    Route::get('/members/import', [MemberImportController::class, 'create'])->name('admin.member-import.create');
+    Route::post('/members/import', [MemberImportController::class, 'store'])->name('admin.member-import.store');
     Route::post('/members/{member}/approval', [AdminMemberController::class, 'approve'])->name('admin.members.approve');
+    Route::post('/members/{member}/credentials', [MemberCredentialController::class, 'store'])->name('admin.members.credentials');
     Route::post('/members/{member}/decline', [AdminMemberController::class, 'decline'])->name('admin.members.decline');
     Route::post('/schedule-updates/{scheduleUpdate}/approve', [CoachScheduleUpdateController::class, 'approve'])->name('admin.schedule-updates.approve');
     Route::post('/schedule-updates/{scheduleUpdate}/decline', [CoachScheduleUpdateController::class, 'decline'])->name('admin.schedule-updates.decline');

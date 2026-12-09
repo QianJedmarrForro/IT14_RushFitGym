@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\MembershipTransaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -9,6 +10,20 @@ use Tests\TestCase;
 class MemberOnboardingFlowTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_failed_onboarding_payment_leaves_member_able_to_retry(): void
+    {
+        $member = User::factory()->create(['onboarding_completed_at' => null]);
+        MembershipTransaction::creating(function (): void {
+            throw new \RuntimeException('Simulated payment storage failure');
+        });
+        try {
+            $this->actingAs($member)->post(route('member.onboarding.store'), $this->onboardingData())->assertStatus(500);
+            $this->assertNull($member->fresh()->onboarding_completed_at);
+        } finally {
+            MembershipTransaction::flushEventListeners();
+        }
+    }
 
     public function test_incomplete_member_login_redirects_to_multistep_onboarding(): void
     {
@@ -51,7 +66,12 @@ class MemberOnboardingFlowTest extends TestCase
         $this->assertNotNull($member->onboarding_completed_at);
         $this->assertSame('pending', $member->approval_status);
         $this->assertSame('annual_vip', $member->membership_plan);
-        $this->assertSame($coach->id, $member->coach_id);
+        $this->assertNull($member->coach_id);
+        $this->assertDatabaseHas('coach_assignment_requests', [
+            'member_id' => $member->id,
+            'coach_id' => $coach->id,
+            'status' => 'pending',
+        ]);
 
         $this->get(route('member.home'))
             ->assertOk()
@@ -207,6 +227,7 @@ class MemberOnboardingFlowTest extends TestCase
             'available_from' => '17:00',
             'available_until' => '20:00',
             'membership_plan' => 'annual_vip',
+            'payment_method' => 'cash',
             'coaching_preference' => 'personal',
             'preferred_coach' => null,
         ], $overrides);

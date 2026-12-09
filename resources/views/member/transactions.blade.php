@@ -43,7 +43,7 @@
             <form method="POST" action="{{ route('member.transactions.renew') }}">@csrf
                 <div class="plans">
                     @foreach($plans as $key => $plan)
-                        <label class="plan"><input type="radio" name="membership_plan" value="{{ $key }}" required><span><span class="renew-plan-image" style="background-image:url('{{ $plan['image'] }}')"></span><strong>{{ $plan['label'] }}</strong><b>₱{{ number_format($plan['amount']) }}</b><small>{{ $plan['months'] }} {{ $plan['months'] === 1 ? 'month' : 'months' }} of gym access</small></span></label>
+                        <label class="plan"><input type="radio" name="membership_plan" value="{{ $key }}" required><span><span class="renew-plan-image" style="background-image:url('{{ $plan['image'] }}')"></span><strong>{{ $plan['label'] }}</strong><b>₱{{ number_format((float)$plan['amount'], 2) }}</b><small>{{ $plan['duration_days'] }} {{ $plan['duration_days'] === 1 ? 'day' : 'days' }} of gym access</small></span></label>
                     @endforeach
                 </div>
                 <h3 class="methods-title">Payment method</h3>
