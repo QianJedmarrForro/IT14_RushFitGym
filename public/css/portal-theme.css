@@ -1,0 +1,191 @@
+/* Shared visual language for Rush Fitness. Load after page-specific styles. */
+:root {
+    --rush-lime: #91ee00;
+    --rush-dark: #0b0b0d;
+    --rush-background: #f4f4f5;
+    --rush-text: #14141a;
+    --rush-muted: #696974;
+    --rush-border: #dedee2;
+    --rush-radius: 18px;
+    --rush-font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --admin-lime: var(--rush-lime);
+    --portal-lime: var(--rush-lime);
+    --lime: var(--rush-lime);
+    --settings-lime: var(--rush-lime);
+    --admin-black: var(--rush-dark);
+    --portal-black: var(--rush-dark);
+    --dark: var(--rush-dark);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--rush-font); }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #558c00; outline-offset: 3px; }
+button:disabled { cursor: not-allowed; opacity: .6; }
+.admin-shell, .coach-shell, .member-shell, .portal-onboarding {
+    display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh;
+    background: var(--rush-background); color: var(--rush-text);
+}
+.admin-sidebar, .coach-sidebar, .portal-sidebar {
+    width: auto; min-height: 0; height: 100vh; overflow-y: auto;
+    position: sticky; top: 0; background: var(--rush-dark); flex-shrink: 0;
+}
+.admin-sidebar { padding: 22px 20px 20px; }
+.admin-brand, .coach-brand, .portal-brand {
+    height: auto; min-height: 96px; padding: 0 12px 22px; flex-shrink: 0;
+}
+.admin-brand img, .coach-brand img, .portal-brand img { width: 56px; height: 56px; }
+.admin-brand strong, .coach-brand strong, .portal-brand strong { font-size: 24px; letter-spacing: .08em; }
+.admin-brand span, .coach-brand span, .portal-brand small { font-size: 11px; letter-spacing: .18em; }
+.admin-nav, .coach-nav, .portal-nav { display: grid; gap: 5px; padding: 0; margin-top: 22px; }
+.admin-nav-label, .coach-nav-label, .portal-section-label {
+    margin: 8px 14px 14px; padding: 0; color: #92929d; font-size: 11px; letter-spacing: .16em;
+}
+.portal-section-label { margin-top: 30px; margin-bottom: 0; }
+.admin-nav a, .coach-nav a, .portal-nav a { min-height: 46px; padding: 12px 16px; font-size: 14px; font-weight: 700; }
+.admin-profile, .coach-profile { padding: 22px 12px 0; margin-top: auto; }
+.admin-profile { margin-top: 24px; }
+.member-workspace, .portal-onboarding-workspace { min-width: 0; }
+.admin-topbar, .coach-topbar, .member-workspace > .portal-topbar, .portal-onboarding .portal-topbar {
+    display: flex; height: 82px; margin: 0; padding: 0 32px; border-bottom: 1px solid var(--rush-border);
+    background: #fff; position: sticky; top: 0; z-index: 30;
+}
+.admin-top-brand img, .coach-top-brand img, .portal-topbar img { width: 44px; height: 44px; }
+.admin-top-brand span, .coach-top-brand span, .portal-topbar small { font-size: 16px; }
+.admin-main, .coach-main, .member-main {
+    min-width: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 36px 32px 90px;
+}
+.member-page {
+    --dark: var(--rush-dark); --bg: var(--rush-background); --ink: var(--rush-text);
+    --muted: var(--rush-muted); --line: var(--rush-border); --card: #fff;
+    color: var(--rush-text); background: transparent; min-height: 0;
+}
+.member-page a { color: inherit; text-decoration: none; }
+.admin-page-head, .coach-head { gap: 20px; flex-wrap: wrap; }
+.admin-page-head h1, .coach-head h1, .member-page h1, .settings-wrap h1 {
+    margin: 0; font-size: clamp(28px, 3vw, 42px); line-height: 1.15; letter-spacing: -.04em;
+}
+.admin-page-head p, .coach-head p, .member-page .top p, .member-page .hero p {
+    font-size: 15px; line-height: 1.6; color: var(--rush-muted);
+}
+.admin-card, .coach-card, .member-page .card, .settings-card { border-radius: var(--rush-radius); border-color: var(--rush-border); }
+.admin-btn, .coach-btn, .settings-btn, .member-page .lime-button, .member-page .submit, .member-page .save {
+    min-height: 44px; border-radius: 10px; padding: 12px 18px; font-size: 14px; font-weight: 750;
+}
+.admin-btn-primary, .coach-btn.primary, .settings-btn.primary, .member-page .lime-button, .member-page .submit, .member-page .save { background: var(--rush-lime); color: #142000; }
+.admin-input, .admin-select, .settings-input { padding: 12px 15px; border-radius: 10px; }
+.settings-wrap { width: 100%; max-width: 960px; margin: 0; }
+.settings-wrap h1 { margin-bottom: 12px; }
+.admin-table th, .admin-table td { white-space: nowrap; }
+.admin-table .sub { display: block; margin-top: 4px; }
+.admin-badge.declined { background: #ffe2df; color: #9a2018; }
+.portal-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 18px 22px; border-top: 1px solid var(--rush-border); font-size: 13px; }
+.portal-pagination a { font-weight: 750; }
+.portal-pagination > span { color: var(--rush-muted); }
+.member-page .plan input:focus-visible + span, .member-page .day input:focus-visible + span { outline: 3px solid #558c00; outline-offset: 3px; }
+@media (max-width: 1100px) {
+    .admin-shell, .coach-shell, .member-shell, .portal-onboarding { grid-template-columns: 240px minmax(0, 1fr); }
+    .admin-main, .coach-main, .member-main { padding: 28px 24px 80px; }
+}
+@media (max-width: 900px) {
+    .admin-shell, .coach-shell, .member-shell, .portal-onboarding { display: block; }
+    .admin-sidebar, .coach-sidebar, .portal-sidebar { position: static; height: auto; min-height: 0; padding: 16px !important; }
+    .admin-brand, .coach-brand, .portal-brand { min-height: 0; padding: 0 0 14px; border: 0; }
+    .admin-nav, .coach-nav, .portal-nav { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin: 0; padding: 4px 0; }
+    .admin-nav a, .coach-nav a, .portal-nav a { flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 10px 14px; font-size: 13px; }
+    .admin-nav-label, .coach-nav-label, .portal-section-label, .admin-profile, .coach-profile, .portal-sidebar-bottom { display: none; }
+    .admin-main, .coach-main, .member-main { padding: 24px 16px 80px; }
+    .admin-topbar, .coach-topbar, .member-workspace > .portal-topbar, .portal-onboarding .portal-topbar { padding: 0 16px; height: 72px; }
+    .admin-stats, .coach-grid-3 { grid-template-columns: 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    .settings-card { padding: 20px; }
+    .settings-actions { flex-wrap: wrap; }
+    .member-page .qr-panel { padding: 16px; }
+    .member-page .qr-frame { width: 100%; min-width: 0; min-height: 0; padding: 16px 8px; }
+    .member-page #qrCode { width: min(250px, 100%); height: auto; aspect-ratio: 1; }
+    .member-page #qrCode canvas, .member-page #qrCode img { max-width: 100%; height: auto !important; }
+}
+.member-main .page-shell { min-height: 0; padding: 0; background: transparent; }
+.member-main .brand-bar { display: none; }
+.member-main .registration-card { width: 100%; max-width: none; margin: 0; border: 1px solid var(--rush-border); border-radius: var(--rush-radius); box-shadow: 0 4px 12px #00000008; }
+.portal-table-wrap { overflow-x: auto; border-radius: inherit; }
+.portal-table-wrap table { min-width: 620px; }
+/* Auth and onboarding use the same brand accents as the portals. */
+.registration-card, .page-shell {
+    --mint-50: #f6ffe9; --mint-100: #edffd1; --mint-200: #d9f5b2;
+    --mint-400: #a8d968; --mint-500: #91ee00; --mint-600: #527e0a; --mint-700: #355509;
+}
+.registration-card .button-primary, .registration-card .step-item.is-active .step-number {
+    color: #142000; background: var(--rush-lime); border-color: var(--rush-lime); box-shadow: none;
+}
+.guest-page:has(.split), .guest-page:has(.page-shell) { background: var(--rush-background); }
+.guest-page .split { --bg: var(--rush-background); --line: var(--rush-border); }
+.guest-page .split :is(h1, h2, input, button, .brand span, .eyebrow, .tag) { font-family: var(--rush-font); }
+.guest-page .split .submit { color: #142000; background: var(--rush-lime); font-weight: 750; }
+.guest-page .split .roles { background: #e8e8eb; }
+/* Responsive content sizing: gutters remain outside scrollable tables. */
+:root { --rush-gutter: clamp(16px, 2.5vw, 40px); }
+.admin-main, .coach-main, .member-main {
+    padding-inline: max(var(--rush-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+    container-type: inline-size;
+}
+.admin-main *, .coach-main *, .member-main * { min-width: 0; }
+.admin-main, .coach-main, .member-main { overflow-wrap: anywhere; }
+:is(.admin-table-wrap, .portal-table-wrap, .member-page .table-wrap) {
+    width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+:is(.admin-table, .coach-table, .member-page table) { min-width: 600px; }
+:is(.admin-stats, .coach-grid-3, .admin-plan-grid, .member-page .summary, .member-page .stats, .member-page .plans) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+:is(.admin-grid-2, .settings-grid, .member-page .lower-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.admin-toolbar { grid-template-columns: minmax(0, 1fr) minmax(140px, 220px) auto; }
+:is(.admin-card-head, .section-head, .history-head, .calendar-head, .settings-actions, .renew-actions) { flex-wrap: wrap; gap: 12px; }
+:is(.admin-main, .coach-main, .member-main) :is(input, select, textarea, video) { max-width: 100%; }
+:is(.admin-main, .coach-main, .member-main) :is(h1, h2, p, strong, dd) { overflow-wrap: anywhere; }
+@container (max-width: 760px) {
+    .admin-toolbar, .schedule-grid, .member-page .qr-panel { grid-template-columns: minmax(0, 1fr); }
+    .admin-review, .request-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .coach-main .schedule-day, .schedule-row { grid-template-columns: minmax(0, 1fr); }
+    .member-page .qr-frame { width: min(100%, 350px); }
+}
+@container (max-width: 480px) {
+    .admin-review, .request-card, .member-page .time-row { grid-template-columns: minmax(0, 1fr); }
+    .admin-form-card, .admin-review, .request-card, .settings-card { padding: 20px; }
+    .member-page :is(.top, .page-head, .renew-actions) { flex-direction: column; align-items: flex-start; }
+    .member-page .days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .calendar { padding: 16px 10px; gap: 3px; }
+}
+@media (max-width: 600px) {
+    .admin-top-brand span, .coach-top-brand span { font-size: 12px; }
+    .admin-top-actions, .coach-top-actions, .portal-top-actions { gap: 10px; }
+    .admin-topbar, .coach-topbar, .member-workspace > .portal-topbar { padding-inline: 16px; }
+    .guest-page .panel, .guest-page .hero { padding-inline: 20px; }
+    .guest-page .page-shell { padding-inline: 16px; }
+    .admin-qr-fab { width: 52px; height: 52px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); }
+}
+/* Review counts remain plain text and never stretch with the section heading. */
+.admin-pending-count {
+    align-self: center;
+    flex-shrink: 0;
+    margin-left: 16px;
+    color: var(--rush-muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+.admin-scanner-card {
+    width: 100%;
+    max-width: 850px;
+    margin-inline: auto;
+    padding: clamp(16px, 3vw, 32px);
+}
+.admin-scanner-card h2, .admin-scanner-card > p { text-align: center; }
+.admin-scanner-card video { margin-inline: auto; }
+.admin-scanner-card .admin-actions { justify-content: center; }
+.admin-scanner-card #manualScan { display: grid; gap: 12px; }
+.admin-scanner-card #manualScan button { justify-self: center; }

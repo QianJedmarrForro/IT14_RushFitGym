@@ -14,6 +14,18 @@ use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
+    public function index(): View
+    {
+        $today = now('Asia/Manila')->startOfDay()->utc();
+
+        return view('admin.attendance', [
+            'visits' => Attendance::query()->with('member')->latest('checked_in_at')->paginate(25),
+            'todayCheckins' => Attendance::query()->where('checked_in_at', '>=', $today)->where('checked_in_at', '<', $today->copy()->addDay())->count(),
+            'currentlyInside' => Attendance::query()->whereNull('checked_out_at')->count(),
+            'totalVisits' => Attendance::query()->count(),
+        ]);
+    }
+
     public function scanner(): View
     {
         $planLabels = [

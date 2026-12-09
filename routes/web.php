@@ -68,8 +68,8 @@ Route::prefix('admin')->middleware(['auth', 'role:staff'])->group(function () {
     Route::put('/profile', [AdminProfileController::class, 'update'])->name('admin.profile.update');
     Route::get('/change-password', [AdminProfileController::class, 'editPassword'])->name('admin.password.edit');
     Route::put('/change-password', [AdminProfileController::class, 'updatePassword'])->name('admin.password.update');
-    Route::get('/attendance', fn () => view('admin.attendance'));
-    Route::get('/history', fn () => view('admin.history'));
+    Route::get('/attendance', [AdminAttendanceController::class, 'index'])->name('admin.attendance.index');
+    Route::redirect('/history', '/admin/attendance')->name('admin.history');
 });
 
 // Coach pages

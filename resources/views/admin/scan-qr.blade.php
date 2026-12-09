@@ -2,7 +2,7 @@
 @section('title', 'Scan attendance')
 @section('content')
 <header class="admin-page-head"><div><p class="admin-kicker">GYM ACCESS</p><h1>Scan attendance</h1><p>Scan once to check in, then scan again when the member leaves. New visits require approved, paid, unexpired membership.</p></div></header>
-<section id="attendanceScanner" class="admin-card" data-url="{{ route('admin.attendance.scan') }}" data-csrf="{{ csrf_token() }}" style="max-width:850px">
+<section id="attendanceScanner" class="admin-card admin-scanner-card" data-url="{{ route('admin.attendance.scan') }}" data-csrf="{{ csrf_token() }}">
     <h2>Scan a membership QR</h2>
     <video id="scanVideo" playsinline muted style="display:block;width:100%;max-width:520px;aspect-ratio:4/3;background:#111;border-radius:12px"></video>
     <div class="admin-actions" style="margin:16px 0"><button id="startCamera" type="button" class="admin-btn admin-btn-primary">Start camera</button><button id="stopCamera" type="button" class="admin-btn">Stop camera</button></div>
