@@ -14,12 +14,12 @@ Checked boxes mean observed evidence exists; unchecked boxes still require accep
 
 ### B. Plan
 - [x] User stories exist as GitHub Issues #1–#3 (confirmed through GitHub API).
-- [x] [GitHub Project board](https://github.com/users/QianJedmarrForro/projects/1) created and verified in the browser, with To do, In Progress and Done. Issues #1-#3 are In Progress pending review/acceptance.
+- [x] [GitHub Project board](https://github.com/users/QianJedmarrForro/projects/1) created and verified in the browser, with To do, In Progress and Done. Issue statuses should reflect merge and remaining acceptance.
 - [x] Client business rules documented in docs/business-rules.md; client confirmation remains outstanding.
 
 ### C. Code
 - [x] Shared GitHub repository exists and contains the application.
-- [ ] Feature branch merged through a PR: PR #4 exists as a draft and remains unmerged.
+- [x] [PR #4](https://github.com/QianJedmarrForro/IT14_RushFitGym/pull/4) merged into main on 9 December 2026 (16b1c773). Merge proceeded without teammate review; that separate requirement remains incomplete.
 - [ ] Genuine teammate review comment on each feature PR: PR #4 has no submitted reviews; team must provide review evidence.
 - [ ] Every member has contributions across several weeks: available history does not establish this for every member.
 - [x] README explains purpose, main flow and setup.
@@ -32,8 +32,8 @@ Checked boxes mean observed evidence exists; unchecked boxes still require accep
 ### E. Test
 - [x] Automated tests cover working membership, attendance and coach workflow logic.
 - [x] Edge cases cover exact expiry, repeated payment approval, decimal prices and schedule boundaries.
-- [x] GitHub Actions is configured for every push and pull request on the feature branch.
-- [ ] Latest CI on main is green: GitHub API currently returns no main-branch workflow runs. Requires reviewed merge and a successful run.
+- [x] GitHub Actions is configured for every push and pull request on main and feature branches.
+- [x] [Main CI passed](https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48221447094) for merge commit 16b1c773 on 9 December 2026.
 
 ## Implemented evidence
 - Main flow, roles, robust CSV import, temporary-password access, validation and logic tests.
@@ -46,9 +46,8 @@ Checked boxes mean observed evidence exists; unchecked boxes still require accep
 - Project board is complete: https://github.com/users/QianJedmarrForro/projects/1. Keep issue statuses current after acceptance.
 - At least one genuine teammate review comment on each feature PR.
 - Each member's genuine contributions over several weeks. Do not rewrite or manufacture past contributions.
-- Latest CI on main after the reviewed branch is merged.
 - Submission deadline and successful submission of all five listed items (ERD embedded in Scope Sheet).
 - Physical camera demonstration and individual live-change rehearsal.
 
 ## Verification record
-See verification.md for commands, observed results, draft PR #4 and the successful branch/PR CI runs. Configuration existing is not proof of a successful CI run, a clean Docker startup, or a teammate review.
+See verification.md for commands, observed results, merged PR #4 and successful main CI run 48221447094. Configuration existing is not proof of a successful CI run, a clean Docker startup, or a teammate review.

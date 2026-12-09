@@ -37,7 +37,7 @@ text('2. Staff approves the application, then separately confirms the collected 
 text('3. Payment activates exact-day membership; member opens the locally generated QR pass.')
 text('4. Staff scans camera/image QR or enters ID for check-in/out; member views attendance history.')
 heading('2. Feature status')
-rows=[('Main flow / roles / validation','Done','Staff, coach and member; imported-member flow.'),('Logic 1: membership expiry','Done','Price/day snapshot; exact duration; renewal extension.'),('Logic 2: approval workflow','Done','Separate cash approval; repeat decisions rejected.'),('Logic 3: QR attendance','Done','Camera/image/manual; expired check-in rejected.'),('CSV import','Done','12-row sample; bad-row reports; login credentials.'),('Docker app + MySQL','Done','Automatic migrations; persistent data and key.'),('Automated tests / CI','Partial','62 PHP + 2 JS pass; main CI pending merge.')]
+rows=[('Main flow / roles / validation','Done','Staff, coach and member; imported-member flow.'),('Logic 1: membership expiry','Done','Price/day snapshot; exact duration; renewal extension.'),('Logic 2: approval workflow','Done','Separate cash approval; repeat decisions rejected.'),('Logic 3: QR attendance','Done','Camera/image/manual; expired check-in rejected.'),('CSV import','Done','12-row sample; bad-row reports; login credentials.'),('Docker app + MySQL','Done','Automatic migrations; persistent data and key.'),('Automated tests / CI','Done','62 PHP + 2 JS pass; PR #4 merged; main CI green.')]
 c.setFillColor(HexColor('#e9edf0'));c.rect(36,y-17,540,19,fill=1,stroke=0);c.setFillColor(black)
 for x,s in [(42,'Feature'),(223,'Status'),(302,'Notes')]:c.setFont('Helvetica-Bold',9);c.drawString(x,y-10,s)
 y-=31
@@ -69,6 +69,6 @@ y=base-53
 text('users 1:N membership_transactions; users 1:N notifications (polymorphic).',7)
 text('Users self-reference coach/approver. Plan slug is logical; transaction price/days are snapshots.',7)
 text('* Full table name: coach_schedule_update_requests. Infrastructure tables omitted.',7)
-c.setFont('Helvetica',7);c.drawString(36,25,'Roster from November 2026 proposal. Confirm team label/changes and verify main CI before submitting.  |  Detailed rules and tests: README.md')
+c.setFont('Helvetica',7);c.drawString(36,25,'PR #4 merged; main CI 48221447094 passed (9 Dec 2026). Teammate review and team/client confirmation remain pending.')
 c.showPage();c.save()
 print(out)

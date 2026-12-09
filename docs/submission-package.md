@@ -18,13 +18,13 @@ The sample proves the import format, not client provenance. Obtain client confir
 
 - 62 PHP tests / 344 assertions and 2 JavaScript tests passed.
 - Frontend build, fresh Docker/MySQL startup and browser main-flow rehearsal passed.
-- [PR CI](https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48187872495) and [branch CI](https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48187862787) passed for commit bf15f31; these are not main-branch results.
+- [PR #4](https://github.com/QianJedmarrForro/IT14_RushFitGym/pull/4) merged into main (16b1c773); [main CI passed](https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48221447094) on 9 December 2026.
 - [Checklist](submission-checklist.md), [business rules](business-rules.md), [rehearsal](panel-test-cases.md), and [verification details](verification.md).
 
 ## Finish before presenting
 
 1. Confirm the working team name and proposal scope changes in the fillable PDF. Roster comes from the saved proposal.
-2. Have a genuine teammate leave a meaningful review comment on [PR #4](https://github.com/QianJedmarrForro/IT14_RushFitGym/pull/4). Address feedback, merge, and verify main CI. Review and merge are still pending at preparation time.
+2. Have a genuine teammate leave a meaningful review comment on [PR #4](https://github.com/QianJedmarrForro/IT14_RushFitGym/pull/4). The PR has already merged and main CI passed. The required teammate review was not completed before merge; disclose this gap rather than presenting a later comment as a pre-merge review.
 3. Confirm each member's genuine contribution evidence. Do not fabricate historical commits.
 4. Confirm client-approved demo data and practise messy CSV rejection plus the three README boundary inputs.
 5. Every member practises a small code change, test, push, CI check and explanation.
