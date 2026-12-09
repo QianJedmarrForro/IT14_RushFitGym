@@ -112,3 +112,7 @@ For a repeatable Chrome browser rehearsal, start a **disposable**, seeded Docker
 - [Verification record](docs/verification.md)
 
 The saved November 2026 proposal calls for rotating time-sensitive QR codes and coach/member email inquiries. This MVP uses static member-ID QR with live subscription checks; those additional features are explicitly deferred in the Scope Sheet for team/client confirmation.
+
+## Lab Exam 2 submission
+- [Submission package and final steps](docs/submission-package.md)
+- [Project board](https://github.com/users/QianJedmarrForro/projects/1)

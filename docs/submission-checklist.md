@@ -14,7 +14,7 @@ Checked boxes mean observed evidence exists; unchecked boxes still require accep
 
 ### B. Plan
 - [x] User stories exist as GitHub Issues #1–#3 (confirmed through GitHub API).
-- [ ] GitHub Project Kanban with To do, In progress and Done. Current credential lacks project scope; browser is signed out.
+- [x] [GitHub Project board](https://github.com/users/QianJedmarrForro/projects/1) created and verified in the browser, with To do, In Progress and Done. Issues #1-#3 are In Progress pending review/acceptance.
 - [x] Client business rules documented in docs/business-rules.md; client confirmation remains outstanding.
 
 ### C. Code
@@ -43,11 +43,11 @@ Checked boxes mean observed evidence exists; unchecked boxes still require accep
 ## Team-owned evidence still to confirm
 - Official team name and approval of the documented changes from the saved November 2026 proposal. The four-member roster is filled from that proposal.
 - Actual client confirmation of sample data and business rules.
-- GitHub Issues #1-#3 exist. Project board still needs creation; current token lacks Projects scope.
+- Project board is complete: https://github.com/users/QianJedmarrForro/projects/1. Keep issue statuses current after acceptance.
 - At least one genuine teammate review comment on each feature PR.
 - Each member's genuine contributions over several weeks. Do not rewrite or manufacture past contributions.
 - Latest CI on main after the reviewed branch is merged.
-- Submission deadline and successful submission of all four deliverables.
+- Submission deadline and successful submission of all five listed items (ERD embedded in Scope Sheet).
 - Physical camera demonstration and individual live-change rehearsal.
 
 ## Verification record

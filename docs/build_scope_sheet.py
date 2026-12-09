@@ -19,14 +19,14 @@ def heading(s):
  global y
  y-=5; text(s,11,True)
 
-def field(name,label,x,y0,width):
+def field(name,label,x,y0,width,value=''):
  c.setFont('Helvetica',9);c.drawString(x,y0+18,label)
- c.acroForm.textfield(name=name,tooltip=label,x=x,y=y0,width=width,height=17,fontSize=9,borderWidth=.5,borderColor=HexColor('#8a9095'),fillColor=white,textColor=black,forceBorder=True)
+ c.acroForm.textfield(name=name,value=value,tooltip=label,x=x,y=y0,width=width,height=17,fontSize=9,borderWidth=.5,borderColor=HexColor('#8a9095'),fillColor=white,textColor=black,forceBorder=True)
 
 text('RUSHFIT GYM | MVP SCOPE SHEET',16,True)
 text('Lab Exam 2 - Plan, Code, Build and Test',10)
 text('System: RushFit Gym Member and Attendance Portal    Client: RushFit Gym',9)
-field('team','Team: RushFit Gym project team (working label; confirm official name)',36,686,540)
+field('team','Team: RushFit Gym project team (working label; confirm official name)',36,686,540,'RushFit Gym project team (working label)')
 y=670
 text('Members: Fritz Andrei E. Besagas; Qian Jedmarr G. Forro;',9)
 text('Jose Joenard L. Loja; Shawn Harry D. Yuson.',9)
@@ -37,7 +37,7 @@ text('2. Staff approves the application, then separately confirms the collected 
 text('3. Payment activates exact-day membership; member opens the locally generated QR pass.')
 text('4. Staff scans camera/image QR or enters ID for check-in/out; member views attendance history.')
 heading('2. Feature status')
-rows=[('Main flow / roles / validation','Implemented','Staff, coach and member; imported-member flow.'),('Logic 1: membership expiry','Implemented','Price/day snapshot; exact duration; renewal extension.'),('Logic 2: approval workflow','Implemented','Separate cash approval; repeat decisions rejected.'),('Logic 3: QR attendance','Implemented','Camera/image/manual; expired check-in rejected.'),('CSV import','Implemented','12-row sample; bad-row reports; login credentials.'),('Docker app + MySQL','Implemented','Automatic migrations; persistent data and key.'),('Automated tests / CI','Partial','Local tests pass; verify CI on main after merge.')]
+rows=[('Main flow / roles / validation','Done','Staff, coach and member; imported-member flow.'),('Logic 1: membership expiry','Done','Price/day snapshot; exact duration; renewal extension.'),('Logic 2: approval workflow','Done','Separate cash approval; repeat decisions rejected.'),('Logic 3: QR attendance','Done','Camera/image/manual; expired check-in rejected.'),('CSV import','Done','12-row sample; bad-row reports; login credentials.'),('Docker app + MySQL','Done','Automatic migrations; persistent data and key.'),('Automated tests / CI','Partial','62 PHP + 2 JS pass; main CI pending merge.')]
 c.setFillColor(HexColor('#e9edf0'));c.rect(36,y-17,540,19,fill=1,stroke=0);c.setFillColor(black)
 for x,s in [(42,'Feature'),(223,'Status'),(302,'Notes')]:c.setFont('Helvetica-Bold',9);c.drawString(x,y-10,s)
 y-=31
@@ -49,7 +49,7 @@ text('Rotating time-sensitive QR, email inquiries/SMS, report exports, deploymen
 heading('4. Changes from proposal and reason')
 text('Compared with the saved November 2026 proposal: MVP uses static member QR IDs plus live expiry')
 text('checks. Rotating QR, email inquiries and richer reports are deferred to focus on the tested core flow.')
-field('proposal_changes','Team confirmation / additional proposal changes',36,y-25,540)
+field('proposal_changes','Team confirmation / additional proposal changes',36,y-25,540,'Scope changes documented; team/client confirmation pending.')
 y-=46
 heading('5. Updated domain ERD')
 # Compact table relationship diagram, with fields and explicit cardinality.
@@ -61,7 +61,7 @@ for x,b,w,h,title,*lines in boxes:
  c.setFont('Helvetica',7)
  for i,line in enumerate(lines):c.drawString(x+5,b+h-24-i*10,line)
 c.setStrokeColor(black)
-for x1,y1,x2,y2,label in [(191,base+57,228,base+57,'slug'),(384,base+57,421,base+57,'1 : N'),(111,base+36,111,base+11,'1:N'),(306,base+36,306,base+11,'1:N'),(360,base+36,360,base+20,'1:N')]:
+for x1,y1,x2,y2,label in [(384,base+57,421,base+57,'1 : N'),(111,base+36,111,base+11,'1:N'),(306,base+36,306,base+11,'1:N'),(360,base+36,360,base+20,'1:N')]:
  c.line(x1,y1,x2,y2);c.setFont('Helvetica',6);c.drawString((x1+x2)/2+2,(y1+y2)/2+3,label)
 c.line(360,base+20,498,base+20);c.line(498,base+20,498,base+11)
 c.line(244,base+36,244,base+20);c.line(244,base+20,196,base+20);c.line(196,base+20,196,base+11)

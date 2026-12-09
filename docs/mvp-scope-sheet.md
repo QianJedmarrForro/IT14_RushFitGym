@@ -12,15 +12,15 @@ Team working label: RushFit Gym project team. Members from the saved November 20
 ## Feature status
 | Feature | Status | Evidence/qualification |
 | --- | --- | --- |
-| Main flow | Implemented | PHP end-to-end test; MySQL/browser rehearsal recorded separately |
-| Logic 1: payment and expiry | Implemented | Decimal price/day snapshot, renewal extension, single processing |
-| Logic 2: approval workflow | Implemented | Separate application/payment approval, stale-decision protection |
-| Logic 3: attendance | Implemented | Real local QR decode, expiry validation, check-in/out |
-| Roles | Implemented | Staff/coach/member server-side protection |
-| CSV import | Implemented | Valid rows preserved, numbered rejection reasons, temporary credentials |
-| Form validation | Implemented | Required formats and availability boundaries |
-| Docker | Implemented | App/MySQL, automatic migrations, persistent data/key |
-| Tests and CI | Partial | Local suite passes; remote workflow and main merge must be verified |
+| Main flow | Done | PHP end-to-end test; MySQL/browser rehearsal recorded separately |
+| Logic 1: payment and expiry | Done | Decimal price/day snapshot, renewal extension, single processing |
+| Logic 2: approval workflow | Done | Separate application/payment approval, stale-decision protection |
+| Logic 3: attendance | Done | Real local QR decode, expiry validation, check-in/out |
+| Roles | Done | Staff/coach/member server-side protection |
+| CSV import | Done | Valid rows preserved, numbered rejection reasons, temporary credentials |
+| Form validation | Done | Required formats and availability boundaries |
+| Docker | Done | App/MySQL, automatic migrations, persistent data/key |
+| Tests and CI | Partial | 62 PHP tests / 344 assertions and 2 JS tests pass; branch/PR CI passes; reviewed merge and main CI pending |
 
 ## Left for the Final
 Rotating time-sensitive QR codes, report PDFs/exports, coach-member email inquiries/SMS, richer dashboards, deployment, monitoring, tagged releases and production hardening.
