@@ -27,6 +27,10 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const FITNESS_GOALS = [
+        'weight_loss', 'muscle_gain', 'strength_conditioning', 'endurance_cardio', 'general_wellness', 'flexibility_mobility',
+    ];
+
     public function hasActiveMembership(): bool
     {
         return $this->role === 'member'

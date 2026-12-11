@@ -25,10 +25,6 @@ class MemberImportController extends Controller
             'file.max' => 'The CSV file must be 2 MB or smaller.',
         ]);
 
-        if (! $importer->hasExpectedHeaders($validated['file'])) {
-            return back()->withErrors(['file' => 'The CSV headers do not match the required import format.']);
-        }
-
         $result = $importer->import($validated['file']);
 
         return response()->view('admin.member-import', $result)->header('Cache-Control', 'no-store, private');

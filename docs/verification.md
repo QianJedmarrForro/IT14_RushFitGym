@@ -1,5 +1,8 @@
 # MVP gap-fix verification - 9 December 2026
 
+## Current merge result
+PR #4 merged as 16b1c7739ec476faa65ffcb4414d7df32293b53f. Main CI run 48221447094 completed successfully: https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48221447094. The user requested proceeding without teammate review; review evidence remains incomplete. Earlier entries below describe historical checks and blockers, not the current merge status.
+
 ## Checklist follow-up verification — 9 December 2026
 
 - Reproduced PHPUnit startup failure inside the restricted Windows agent sandbox. `file_exists('vendor/autoload.php')` was true while `is_readable(...)` was false. Outside the sandbox readability was true, the autoloader loaded, and `php artisan test` passed: 62 tests, 344 assertions. No application or vendor patch was needed; use a normal terminal or approved unsandboxed test execution.

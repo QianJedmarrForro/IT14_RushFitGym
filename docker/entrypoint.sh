@@ -3,6 +3,7 @@ set -eu
 
 mkdir -p storage/app/private storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs
 php artisan config:clear
+php artisan view:clear
 if [ -z "${APP_KEY:-}" ]; then
     if [ ! -s storage/app/private/container-key ]; then
         (umask 077; php artisan key:generate --show > storage/app/private/container-key)

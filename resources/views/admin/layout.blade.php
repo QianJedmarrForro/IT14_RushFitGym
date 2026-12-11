@@ -7,6 +7,8 @@
     <title>@yield('title', 'Administration') · Rush Fitness</title>
     <link rel="stylesheet" href="/css/admin-portal.css">
     <link rel="stylesheet" href="/css/admin-account-menu.css">
+    @stack('styles')
+    <link rel="stylesheet" href="/css/portal-theme.css">
 </head>
 <body>
 @php
@@ -21,9 +23,10 @@
         </a>
         <nav class="admin-nav" aria-label="Administration">
             <p class="admin-nav-label">ADMINISTRATION</p>
-<a href="{{ route('admin.payments.index') }}">Payments</a>
-<a href="{{ route('admin.attendance.scanner') }}">Scan attendance</a>
             <a class="{{ $active === 'overview' ? 'active' : '' }}" href="{{ route('admin.overview') }}">Dashboard</a>
+            <a class="{{ $active === 'payments' ? 'active' : '' }}" href="{{ route('admin.payments.index') }}">Payments</a>
+            <a class="{{ $active === 'scanner' ? 'active' : '' }}" href="{{ route('admin.attendance.scanner') }}">Scan attendance</a>
+            <a class="{{ $active === 'attendance' ? 'active' : '' }}" href="{{ route('admin.attendance.index') }}">Attendance</a>
             <a class="{{ $active === 'members' ? 'active' : '' }}" href="{{ route('admin.members.index') }}">Members</a>
             <a class="{{ $active === 'member-import' ? 'active' : '' }}" href="{{ route('admin.member-import.create') }}">Import members</a>
             <a class="{{ $active === 'coaches' ? 'active' : '' }}" href="{{ route('admin.coaches.index') }}">Coaches</a>
@@ -61,5 +64,6 @@
 </div>
 <a class="admin-qr-fab" href="{{ route('admin.attendance.scanner') }}" aria-label="Open QR scanner">⌗</a>
 <script src="/js/admin-account-menu.js" defer></script>
+@stack('scripts')
 </body>
 </html>

@@ -20,7 +20,7 @@ Team working label: RushFit Gym project team. Members from the saved November 20
 | CSV import | Done | Valid rows preserved, numbered rejection reasons, temporary credentials |
 | Form validation | Done | Required formats and availability boundaries |
 | Docker | Done | App/MySQL, automatic migrations, persistent data/key |
-| Tests and CI | Partial | 62 PHP tests / 344 assertions and 2 JS tests pass; branch/PR CI passes; reviewed merge and main CI pending |
+| Tests and CI | Done | 62 PHP tests / 344 assertions and 2 JS tests pass; PR #4 merged; main CI run 48221447094 passed |
 
 ## Left for the Final
 Rotating time-sensitive QR codes, report PDFs/exports, coach-member email inquiries/SMS, richer dashboards, deployment, monitoring, tagged releases and production hardening.
@@ -30,3 +30,6 @@ Compared with the saved November 2026 proposal, this MVP uses static member-ID Q
 
 ## ERD
 Embedded in the one-page PDF; detailed version in erd.md. Domain tables: users, membership_plans, membership_transactions, attendances, coach_assignment_requests, coach_schedule_update_requests and notifications.
+
+## Merge and acceptance evidence
+PR #4 merged on 9 December 2026 (16b1c773). Main CI: https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48221447094. Merge proceeded without teammate review; that checklist item remains incomplete.

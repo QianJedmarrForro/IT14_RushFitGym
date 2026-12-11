@@ -13,7 +13,11 @@ class RenewMembershipRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->role === 'member' && $this->user()?->approval_status === 'approved';
+        $member = $this->user();
+
+        return $member?->role === 'member'
+            && $member->approval_status === 'approved'
+            && $member->onboarding_completed_at !== null;
     }
 
     /**

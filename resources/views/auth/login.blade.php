@@ -1,73 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
-    <title>Sign in · Rush Fitness Gym</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+@extends('layouts.guest')
+@section('title', 'Sign in · Rush Fitness Gym')
+@push('styles')
+<link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
-    <style>
-        :root { --dark: #062009; --bg: #f2f7ee; --ink: #08160b; --muted: #4a544e; --green: #0d5e16; --green-dark: #084a10; --line: #86a082; --red: #a3200f; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Barlow', sans-serif; color: var(--ink); background: var(--bg); min-height: 100vh; }
-        .split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
-
-        .hero { background: var(--dark); color: #f1f3ec; padding: 40px 44px; display: flex; flex-direction: column; }
-        .brand { display: flex; align-items: center; gap: 14px; }
-        .logo { width: 48px; height: 44px; border-radius: 12px; background: var(--green); display: grid; place-items: center; font: italic 700 28px 'Barlow Condensed', sans-serif; color: #fff; }
-        .brand span { font: 700 24px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
-        .hero-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 0; }
-        .eyebrow { font: 600 17px 'Barlow', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #97f916; margin-bottom: 18px; }
-        .hero h1 { font: 700 76px/.95 'Barlow Condensed', sans-serif; text-transform: uppercase; margin-bottom: 22px; }
-        .hero p { font-size: 21px; line-height: 1.5; color: #cfe0c9; max-width: 28em; }
-        .tags { display: flex; gap: 10px; flex-wrap: wrap; }
-        .tag { font: 600 18px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; border: 1px solid #2c5a32; border-radius: 999px; padding: 8px 18px; }
-
-        .panel { display: flex; align-items: center; justify-content: center; padding: 40px 6vw; }
-        .form-wrap { width: 100%; max-width: 420px; }
-        .form-wrap h2 { font: 700 40px 'Barlow Condensed', sans-serif; text-transform: uppercase; line-height: 1; }
-        .lead { font-size: 17px; line-height: 1.4; margin: 10px 0 24px; }
-
-        .roles { display: grid; grid-template-columns: repeat(3, 1fr); background: #e1edd8; border-radius: 14px; padding: 4px; margin-bottom: 22px; }
-        .roles label { cursor: pointer; }
-        .roles input { position: absolute; opacity: 0; pointer-events: none; }
-        .roles span { display: block; text-align: center; padding: 14px 8px; border-radius: 10px; font-weight: 600; font-size: 17px; }
-        .roles input:checked + span { background: var(--dark); color: #fff; }
-        .roles input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
-
-        .field { margin-bottom: 16px; }
-        .lbl { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
-        .input { width: 100%; font: 400 17px 'Barlow', sans-serif; padding: 15px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
-        .input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
-        .password-control { position: relative; }
-        .password-control .input { padding-right: 52px; }
-        .password-toggle { position: absolute; top: 50%; right: 8px; display: grid; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 9px; place-items: center; color: var(--muted); background: transparent; cursor: pointer; transform: translateY(-50%); }
-        .password-toggle:hover { color: var(--green-dark); background: #edf4e8; }
-        .password-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
-        .password-toggle svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-        .password-toggle svg[hidden] { display: none; }
-        .submit { width: 100%; font: 600 18px 'Barlow', sans-serif; color: #fff; background: var(--green); border: 0; border-radius: 12px; padding: 16px; cursor: pointer; margin-top: 6px; }
-        .submit:hover { background: var(--green-dark); }
-        .submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-        .alt { margin-top: 22px; font-size: 17px; }
-        .alt a { color: var(--green-dark); font-weight: 600; text-decoration: underline; }
-        .alert { background: #f8dfda; color: var(--red); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 16px; font-weight: 500; }
-        .fielderr { color: var(--red); font-size: 15px; margin-top: 5px; }
-
-        @media (max-width: 900px) {
-            .split { grid-template-columns: 1fr; }
-            .hero { padding: 28px 24px; }
-            .hero h1 { font-size: 52px; }
-            .hero-body { padding: 28px 0; }
-            .panel { padding: 32px 24px 48px; }
-        }
-        .logo { width: 60px; height: 60px; border-radius: 50%; background: none; object-fit: contain; display: block; }
-    </style>
+    <link rel="stylesheet" href="/css/pages/auth-login.css">
     <link rel="stylesheet" href="/css/clickable-hover.css">
-</head>
-<body>
+@endpush
+@section('content')
 <div class="split">
     <section class="hero">
         <div class="brand">
@@ -150,5 +90,4 @@
         });
     })();
 </script>
-</body>
-</html>
+@endsection

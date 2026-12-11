@@ -11,6 +11,23 @@ class MemberOnboardingFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_approved_roster_member_completes_profile_before_registration_payment(): void
+    {
+        $member = User::factory()->create([
+            'member_id' => 'RFG-0001', 'onboarding_completed_at' => null,
+            'approval_status' => 'approved', 'fitness_goal' => 'flexibility_mobility',
+        ]);
+        $this->actingAs($member)->get(route('member.onboarding.show'))->assertSee('value="flexibility_mobility" checked', false);
+        $this->post(route('member.transactions.renew'), $this->onboardingData())->assertForbidden();
+        $this->post(route('member.onboarding.store'), $this->onboardingData(['fitness_goal' => 'flexibility_mobility']))
+            ->assertSessionHasNoErrors()->assertRedirect(route('member.home'));
+        $member->refresh();
+        $this->assertSame('approved', $member->approval_status);
+        $this->assertSame('RFG-0001', $member->member_id);
+        $this->assertFalse($member->hasActiveMembership());
+        $this->assertSame('pending', $member->membershipTransactions()->sole()->status);
+    }
+
     public function test_failed_onboarding_payment_leaves_member_able_to_retry(): void
     {
         $member = User::factory()->create(['onboarding_completed_at' => null]);

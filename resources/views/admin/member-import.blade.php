@@ -9,25 +9,27 @@
     </div>
 </header>
 
-<section class="admin-card" style="max-width:900px">
+<section class="admin-card admin-form-card" style="max-width:900px">
     <h2>Upload CSV</h2>
-    <p>Required columns: full name, contact details, availability, fitness goal, coaching preference, and membership plan.</p>
     <form method="POST" action="{{ route('admin.member-import.store') }}" enctype="multipart/form-data">
         @csrf
-        <label class="admin-label" for="file">CSV file</label>
-        <input class="admin-input" id="file" name="file" type="file" accept=".csv,text/csv" required>
-        @error('file')<p class="admin-error">{{ $message }}</p>@enderror
-        <button class="admin-btn admin-btn-primary" type="submit">Import members</button>
+        <div class="admin-field">
+            <label for="file">CSV file</label>
+            <input class="admin-input" id="file" name="file" type="file" accept=".csv,text/csv" required>
+            @error('file')<p class="admin-error">{{ $message }}</p>@enderror
+        </div>
+        <div class="admin-form-actions" style="justify-content:flex-start">
+            <button class="admin-btn admin-btn-primary" type="submit">Import members</button>
+        </div>
     </form>
 </section>
 
 @isset($imported)
-@include('admin.partials.member-credentials')
 <section class="admin-section">
     <h2>{{ $imported }} {{ Str::plural('member', $imported) }} imported</h2>
     @if (count($rejected) > 0)
-        <div class="admin-card">
-            <h3>Rejected rows</h3>
+        <div class="admin-card admin-form-card">
+            <h3>{{ count($rejected) }} {{ Str::plural('row', count($rejected)) }} rejected</h3>
             <ul>
                 @foreach ($rejected as $rejection)
                     <li>Row {{ $rejection['row'] }}: {{ $rejection['reason'] }}</li>
@@ -38,5 +40,8 @@
         <p>All rows were imported successfully.</p>
     @endif
 </section>
+<div class="admin-section">
+    @include('admin.partials.member-credentials')
+</div>
 @endisset
 @endsection
