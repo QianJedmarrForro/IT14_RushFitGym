@@ -1,0 +1,17 @@
+[
+  {
+    "number": 1,
+    "title": "MVP: complete imported-member login and approval flow",
+    "url": "https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/1"
+  },
+  {
+    "number": 2,
+    "title": "MVP: enforce exact membership rules and real offline QR attendance",
+    "url": "https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/2"
+  },
+  {
+    "number": 3,
+    "title": "MVP: reproduce Docker startup, tests and exam submission evidence",
+    "url": "https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/3"
+  }
+]
