@@ -20,11 +20,9 @@
 
         <div class="actions">
             <a class="button button-primary" href="{{ route('login') }}">
-                Continue to login <span class="arrow" aria-hidden="true">→</span>
+                Continue to Rush <span class="arrow" aria-hidden="true">→</span>
             </a>
-            <a class="button button-secondary" href="{{ route('register') }}">
-                Create member account
-            </a>
+            
         </div>
 
     </section>
