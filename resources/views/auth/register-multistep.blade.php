@@ -120,6 +120,10 @@
                             <small>Move better, feel stronger, and stay active.</small>
                         </span>
                     </label>
+                    <label class="choice-card">
+                        <input type="radio" name="fitness_goal" value="flexibility_mobility" {{ old('fitness_goal', $member?->fitness_goal) === 'flexibility_mobility' ? 'checked' : '' }} required>
+                        <span class="choice-content"><strong>Flexibility &amp; Mobility</strong><small>Improve range of motion and ease of movement.</small></span>
+                    </label>
                 </div>
                 <p class="step-error" data-step-error role="alert">Please select your main fitness goal before continuing.</p>
             </section>
@@ -307,7 +311,7 @@
                     Next
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
-                <button class="button button-primary" id="submitButton" type="submit" hidden>{{ $isOnboarding ? 'Submit for Admin Approval' : 'Complete Registration' }}</button>
+                <button class="button button-primary" id="submitButton" type="submit" hidden>{{ ! $isOnboarding ? 'Complete Registration' : ($member->approval_status === 'approved' ? 'Complete Profile' : 'Submit for Admin Approval') }}</button>
             </div>
         </form>
     </section>
@@ -611,7 +615,7 @@
             }
 
             submitButton.disabled = true;
-            submitButton.textContent = {{ Js::from($isOnboarding ? 'Submitting for approval…' : 'Completing registration…') }};
+            submitButton.textContent = 'Submitting…';
         });
 
         updateCoachPicker();

@@ -12,6 +12,44 @@ class AdminMemberImportTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_roster_import_keeps_valid_rows_and_reports_invalid_fields_and_duplicates(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'staff']));
+        $csv = <<<'CSV'
+Name,Email,Member_id,Fitness_goal,Membership_plan,Status
+First Member, FIRST@example.com ,RFG-0001,endurance,basic_monthly,approved
+,missing@example.com,RFG-0021,muscle_gain,basic_monthly,pending
+Bad Email,invalid.example.com,RFG-0022,muscle_gain,basic_monthly,pending
+Duplicate,first@example.com,RFG-0001,endurance,basic_monthly,approved
+Bad ID,id@example.com,RFG-23,general_fitness,basic_monthly,pending
+Bad Plan,plan@example.com,RFG-0024,muscle_gain,monthly_premium,pending
+Bad Status,status@example.com,RFG-0025,muscle_gain,basic_monthly,paid
+Second Member,second@example.com,RFG-0002,flexibility_mobility,annual_vip,pending
+Third Member,third@example.com,RFG-0003,general_fitness,basic_monthly,pending
+CSV;
+        $upload = fn () => $this->post(route('admin.member-import.store'), [
+            'file' => UploadedFile::fake()->createWithContent('roster.csv', $csv),
+        ]);
+        $response = $upload()->assertOk()->assertSeeText('3 members imported')->assertSeeText('6 rows rejected');
+        $errors = array_column($response->viewData('rejected'), 'reason', 'row');
+        $this->assertSame([3, 4, 5, 6, 7, 8], array_keys($errors));
+        foreach ([3 => 'name', 4 => 'email', 5 => 'email', 6 => 'member ID', 7 => 'plan', 8 => 'status'] as $row => $field) {
+            $this->assertStringContainsStringIgnoringCase($field, $errors[$row]);
+        }
+        $this->assertStringContainsStringIgnoringCase('member ID', $errors[5]);
+        $this->assertCount(3, $response->viewData('credentials'));
+        $this->assertDatabaseHas('users', [
+            'member_id' => 'RFG-0001', 'email' => 'first@example.com', 'fitness_goal' => 'endurance_cardio',
+            'approval_status' => 'approved', 'onboarding_completed_at' => null, 'membership_ends_at' => null,
+            'must_change_password' => true, 'phone' => null,
+        ]);
+        $this->assertDatabaseHas('users', ['member_id' => 'RFG-0002', 'fitness_goal' => 'flexibility_mobility', 'approval_status' => 'pending']);
+        $this->assertDatabaseHas('users', ['member_id' => 'RFG-0003', 'fitness_goal' => 'general_wellness']);
+        $upload()->assertOk()->assertViewHas('imported', 0)->assertViewHas('credentials', []);
+        $this->assertDatabaseCount('users', 4);
+        $this->assertDatabaseCount('membership_transactions', 0);
+    }
+
     public function test_staff_can_import_valid_members_and_report_invalid_rows(): void
     {
         Storage::fake('local');

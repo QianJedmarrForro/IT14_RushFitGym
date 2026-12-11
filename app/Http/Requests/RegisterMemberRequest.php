@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -19,7 +20,7 @@ class RegisterMemberRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'fitness_goal' => ['required', Rule::in(['weight_loss', 'muscle_gain', 'strength_conditioning', 'endurance_cardio', 'general_wellness'])],
+            'fitness_goal' => ['required', Rule::in(User::FITNESS_GOALS)],
             'full_name' => ['required', 'string', 'min:2', 'max:120'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'phone' => ['required', 'regex:/^09\d{9}$/'],

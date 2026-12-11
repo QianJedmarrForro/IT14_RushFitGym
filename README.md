@@ -5,7 +5,7 @@ RushFit Gym is a Laravel MVP for managing gym membership applications, staff app
 ## Main MVP flow
 
 1. A member creates an account or staff imports member records from CSV.
-2. A registered member completes onboarding; imported members already have those details and must change their temporary password at first login.
+2. Imported members change their temporary password at first login. Members imported from a six-column roster then complete onboarding.
 3. Staff reviews the application and approves the member.
 4. Staff approves the pending membership transaction, which activates or extends the membership.
 5. Staff scans the member QR pass to check the member in or out.
@@ -59,7 +59,9 @@ Prepare images while online. For the offline exam run `docker compose up --no-bu
 
 Staff can open **Import members** in the administration sidebar or visit `/admin/members/import`. Download or copy [`docs/sample-members.csv`](docs/sample-members.csv) as the clean sample.
 
-The importer requires the exact header row in the sample. Each valid row creates a pending member and a pending registration payment. Invalid rows are reported with their CSV row number and reason; valid rows in the same file are still imported. Duplicate emails, malformed dates, missing required values, incorrect formats, and extra columns are rejected.
+The sample's 14-column format creates a pending member with completed onboarding and a pending registration payment. The six-column roster format accepts the header `Name,Email,Member_id,Fitness_goal,Membership_plan,Status`. It preserves the four-digit RFG member ID and application status. Roster members complete missing profile details during onboarding, which creates their pending registration payment. Neither format confirms cash or activates gym access.
+
+The result shows imported and rejected counts, with a record number and reason for each rejection. Correct the rejected records and retry. Previously accepted emails and roster IDs are reported as duplicates.
 
 After importing, staff privately gives each member the unique temporary password shown in the result. It must be changed before using the portal. Lost credentials can be replaced through **Members → Issue login password** after identity verification. That action invalidates the old password and sessions.
 

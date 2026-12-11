@@ -17,9 +17,11 @@
 - QR generation and decoding are bundled locally. Camera access requires localhost or HTTPS; image/manual input works without a camera.
 
 ## Import and account access
-- CSV headers must match docs/sample-members.csv. Date of birth uses YYYY-MM-DD, phone numbers use 09 plus nine digits, and time uses HH:MM.
+- Full registration files use the ordered header in docs/sample-members.csv. Date of birth uses YYYY-MM-DD, phone numbers use 09 plus nine digits, and time uses HH:MM.
 - Valid rows import while rejected rows include their row number and reason. Emails are normalized to lowercase and checked for duplicates in the file and database.
-- Imported members start with pending approval and payment, and completed onboarding.
+- Full registration imports start with pending approval and payment and completed onboarding.
+- Six-column rosters use `Name,Email,Member_id,Fitness_goal,Membership_plan,Status`. IDs use RFG- and four digits and must be unique. Status is pending or approved. Approval carries through onboarding and grants no paid access. Onboarding creates the registration payment once.
+- Roster goals `endurance` and `general_fitness` map to `endurance_cardio` and `general_wellness`. Flexibility and mobility is stored as `flexibility_mobility`.
 - Each imported member receives a unique temporary password shown only in the staff response. Staff privately gives it to the verified member. No email service is required.
 - Members must change their temporary password before accessing the portal. Staff can issue replacement credentials from Members after verifying identity; old passwords and database sessions are invalidated.
 - Availability must start at or after 07:00, end at or before 21:00, and end after it starts. Days must be valid and distinct.

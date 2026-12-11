@@ -46,6 +46,7 @@ class MemberOnboardingController extends Controller
                 return redirect()->route('member.home');
             }
 
+            $alreadyApproved = $member->approval_status === 'approved';
             $member->update([
                 'name' => trim($data['full_name']),
                 'email' => $data['email'],
@@ -62,10 +63,10 @@ class MemberOnboardingController extends Controller
                 'payment_method' => $data['payment_method'],
                 'coaching_preference' => $data['coaching_preference'],
                 'coach_id' => null,
-                'approval_status' => 'pending',
+                'approval_status' => $alreadyApproved ? 'approved' : 'pending',
+                'approved_at' => $alreadyApproved ? $member->approved_at : null,
+                'approved_by' => $alreadyApproved ? $member->approved_by : null,
                 'onboarding_completed_at' => now(),
-                'approved_at' => null,
-                'approved_by' => null,
             ]);
 
             if ($member->member_id === null) {
@@ -77,8 +78,12 @@ class MemberOnboardingController extends Controller
             MembershipTransaction::pendingFor($member, 'registration', $data['membership_plan']);
             Notification::send(
                 User::query()->where('role', 'staff')->get(),
-                new PortalAlert('Member application completed', $member->name.' is ready for cash payment approval.', route('admin.reviews.index', absolute: false)),
+                new PortalAlert('Member application completed', $member->name.' completed onboarding.', route($alreadyApproved ? 'admin.payments.index' : 'admin.reviews.index', absolute: false)),
             );
+
+            if ($alreadyApproved) {
+                return redirect()->route('member.home')->with('status', 'Profile completed. Your membership is awaiting cash payment confirmation.');
+            }
 
             return redirect()->route('member.home')
                 ->with('onboarding_submitted', true)
