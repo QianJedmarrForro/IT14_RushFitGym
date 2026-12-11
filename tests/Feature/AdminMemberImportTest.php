@@ -42,6 +42,44 @@ class AdminMemberImportTest extends TestCase
         $this->assertDatabaseCount('membership_transactions', 2);
     }
 
+    public function test_corrected_batch_imports_only_the_previously_rejected_member(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'staff']));
+        $rows = [
+            $this->row('', 'ana@example.com'),
+            $this->row('Ben Lim', 'ben@example.com'),
+        ];
+
+        $this->post(route('admin.member-import.store'), [
+            'file' => UploadedFile::fake()->createWithContent('members.csv', $this->csv($rows)),
+        ])->assertOk()
+            ->assertSeeText('1 member imported')
+            ->assertSeeText('Row 2: Full name is required.');
+
+        $this->assertDatabaseMissing('users', ['email' => 'ana@example.com']);
+        $ben = User::where('email', 'ben@example.com')->firstOrFail();
+        $this->assertSame('pending', $ben->approval_status);
+        $payment = $ben->membershipTransactions()->sole();
+        $this->assertSame('registration', $payment->type);
+        $this->assertSame('pending', $payment->status);
+        $this->assertDatabaseCount('membership_transactions', 1);
+
+        $rows[0]['full_name'] = 'Ana Cruz';
+        $this->post(route('admin.member-import.store'), [
+            'file' => UploadedFile::fake()->createWithContent('members.csv', $this->csv($rows)),
+        ])->assertOk()
+            ->assertSeeText('1 member imported')
+            ->assertSeeText('Row 3: Email already exists.');
+
+        $ana = User::where('email', 'ana@example.com')->sole();
+        $this->assertSame('pending', $ana->approval_status);
+        $this->assertDatabaseHas('membership_transactions', [
+            'user_id' => $ana->id, 'type' => 'registration', 'status' => 'pending',
+        ]);
+        $this->assertTrue($ben->membershipTransactions()->sole()->is($payment));
+        $this->assertDatabaseCount('membership_transactions', 2);
+    }
+
     public function test_import_rejects_unexpected_headers_without_importing_rows(): void
     {
         $staff = User::factory()->create(['role' => 'staff']);
