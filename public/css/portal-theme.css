@@ -38,6 +38,8 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .admin-brand strong, .coach-brand strong, .portal-brand strong { font-size: 24px; letter-spacing: .08em; }
 .admin-brand span, .coach-brand span, .portal-brand small { font-size: 11px; letter-spacing: .18em; }
 .admin-nav, .coach-nav, .portal-nav { display: grid; gap: 5px; padding: 0; margin-top: 22px; }
+.admin-nav { scrollbar-width: none; }
+.admin-nav::-webkit-scrollbar { display: none; }
 .admin-nav-label, .coach-nav-label, .portal-section-label {
     margin: 8px 14px 14px; padding: 0; color: #92929d; font-size: 11px; letter-spacing: .16em;
 }
@@ -45,6 +47,18 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .admin-nav a, .coach-nav a, .portal-nav a { min-height: 46px; padding: 12px 16px; font-size: 14px; font-weight: 700; }
 .admin-profile, .coach-profile { padding: 22px 12px 0; margin-top: auto; }
 .admin-profile { margin-top: 24px; }
+@media (min-width: 901px) {
+    .admin-sidebar { height: 100dvh; }
+    .admin-nav {
+        flex: 1 1 auto;
+        min-height: 0;
+        align-content: start;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        padding: 4px 8px 4px 4px;
+    }
+    .admin-profile { flex: none; }
+}
 .member-workspace, .portal-onboarding-workspace { min-width: 0; }
 .admin-topbar, .coach-topbar, .member-workspace > .portal-topbar, .portal-onboarding .portal-topbar {
     display: flex; height: 82px; margin: 0; padding: 0 32px; border-bottom: 1px solid var(--rush-border);

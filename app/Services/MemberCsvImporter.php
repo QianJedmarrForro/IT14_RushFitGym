@@ -39,7 +39,7 @@ class MemberCsvImporter
             $headers = array_map(fn ($value) => strtolower(trim((string) $value)), fgetcsv($handle, escape: '') ?: []);
             $roster = $headers === self::ROSTER_HEADERS;
             if (! $roster && $headers !== self::FULL_HEADERS) {
-                throw ValidationException::withMessages(['file' => 'The CSV headers do not match the required import format. Use one of the two column lists shown below.']);
+                throw ValidationException::withMessages(['file' => 'The CSV headers do not match the required import format. Check the column names and their order.']);
             }
 
             $credentials = [];
