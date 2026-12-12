@@ -24,7 +24,7 @@
             <section class="card empty-state"><div class="empty-icon" aria-hidden="true">⌛</div><h2>Coach request {{ $member->latestCoachRequest->status }}</h2><p>{{ $member->latestCoachRequest->coach->name }} received your request on {{ $member->latestCoachRequest->requested_at->timezone('Asia/Manila')->format('M j, Y \a\t g:i A') }}.</p><span class="pending">Waiting for coach response</span></section>
         @else
             <section class="card empty-state">
-                <div class="empty-icon" aria-hidden="true">👤</div>
+                <div class="empty-icon" aria-hidden="true">people</div>
                 @if ($member->coaching_preference === 'self_guided')
                     <h2>No coach requested</h2><p>You selected Self-Guided during onboarding. Your profile and membership portal remain available without a coach.</p>
                 @else
