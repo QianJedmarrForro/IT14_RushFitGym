@@ -1,6 +1,9 @@
 @extends('admin.layout')
 @section('title', 'Change password')
 @section('content')
+@if(auth()->user()->must_change_password)
+    <p class="admin-flash">Replace your temporary password before continuing. It expires 24 hours after issue.</p>
+@endif
 <link rel="stylesheet" href="/css/password-visibility.css">
 <header class="admin-page-head"><div><p class="admin-kicker">ACCOUNT SECURITY</p><h1>Change password</h1><p>Confirm your current password before setting a new one.</p></div></header>
 <form class="admin-card admin-form-card" method="POST" action="{{ route('admin.password.update') }}" style="max-width:800px">@csrf @method('PUT')

@@ -19,7 +19,7 @@ use Illuminate\Notifications\Notifiable;
     'date_of_birth', 'gender', 'emergency_contact_name', 'emergency_contact_phone',
     'available_days', 'available_from', 'available_until', 'membership_plan', 'payment_method',
     'membership_ends_at', 'coaching_preference', 'coach_id', 'approval_status', 'onboarding_completed_at',
-    'approved_at', 'approved_by', 'must_change_password',
+    'approved_at', 'approved_by', 'must_change_password', 'temporary_password_expires_at',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -30,6 +30,17 @@ class User extends Authenticatable
     public const FITNESS_GOALS = [
         'weight_loss', 'muscle_gain', 'strength_conditioning', 'endurance_cardio', 'general_wellness', 'flexibility_mobility',
     ];
+
+    public function temporaryPasswordExpired(): bool
+    {
+        // Legacy temporary credentials with no deadline require reissue.
+        return $this->must_change_password && ! $this->temporary_password_expires_at?->isFuture();
+    }
+
+    public function passwordChangeRoute(): string
+    {
+        return $this->role === 'staff' ? 'admin.password.edit' : 'account.password.edit';
+    }
 
     public function hasActiveMembership(): bool
     {
@@ -112,6 +123,7 @@ class User extends Authenticatable
     {
         return [
             'must_change_password' => 'boolean',
+            'temporary_password_expires_at' => 'datetime',
             'approved_at' => 'datetime',
             'available_days' => 'array',
             'available_for_assignments' => 'boolean',
