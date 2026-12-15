@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PROTO);
         $middleware->web(append: [AuthenticateSession::class, RequirePasswordChange::class]);
         $middleware->alias([
             'approved' => EnsureMemberIsApproved::class,

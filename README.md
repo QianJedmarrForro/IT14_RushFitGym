@@ -45,15 +45,36 @@ Open <http://localhost:8000>. Demo accounts are seeded by `php artisan db:seed`.
 
 ## Docker setup
 
-Docker starts the Laravel app and a MySQL 8 database together. Compose waits for a successful TCP database query, then runs migrations and seeds missing demo accounts. Restarts preserve existing account progress and passwords. If `APP_KEY` is not supplied, a generated key persists in the storage volume.
+Compose uses MySQL 8.4 and the local `demo` image target. Starting the web process never migrates or seeds. To prepare a **new local exam database** with demo accounts, run the explicit setup step once after building.
 
 ```powershell
-docker compose up --build
+docker compose build app
+docker compose run --rm app php artisan migrate --seed
+docker compose up -d
 ```
 
-Open <http://localhost:8000>. Stop the services with `docker compose down`.
+When upgrading an older **local demo** storage volume, back it up first. If the old image left files owned by root or another UID, run `docker compose run --rm --no-deps --user root app chown -R www-data:www-data /var/www/html/storage` once to preserve access to the existing key and uploads. Never regenerate the key for an existing installation.
 
-Prepare images while online. For the offline exam run `docker compose up --no-build --pull never -d`. A first build needs internet. See [offline transfer and rehearsal](docs/panel-test-cases.md). Use `RUSHFIT_PORT` and `RUSHFIT_DB_PORT` to avoid port conflicts. Never use `down -v` on a database whose records you need.
+For an existing database use `docker compose run --rm app php artisan migrate` when migrations are due. Compose waits for a healthy database. A generated local key persists in the storage volume when `APP_KEY` is unset. Open <http://localhost:8000>. Stop the services with `docker compose down`.
+
+Prepare images while online. For an initialized offline exam instance run `docker compose up --no-build --pull never -d`. A fresh offline database still needs the explicit setup step. See [offline transfer and rehearsal](docs/panel-test-cases.md). Use `RUSHFIT_PORT` and `RUSHFIT_DB_PORT` to avoid port conflicts. Never use `down -v` on a database whose records you need.
+
+## Railway and TiDB Cloud (configuration only)
+
+**Release blocked.** Resolve P0 gate 1 for the tracked backup and obtain explicit owner approval for a specific commit before enabling release credentials. The release job also blocks tracked SQL or ZIP files under `tmp/`, an inconsistent Composer lock file, or a failed production dependency audit. The test workflow reports dependency advisories so deployment blockers stay visible during feature development. Keep Railway GitHub autodeploy disabled. Never upload the checkout, which contains private runtime artifacts.
+
+- Build the default Dockerfile target. Nginx serves `public/` on the injected `PORT` and passes only `index.php` to loopback PHP-FPM. Both run as `www-data`. The production image omits demo seeders. Use `/up` for the health check.
+- Set `APP_ENV=production`, `APP_DEBUG=false`, a stable secret `APP_KEY`, the public HTTPS `APP_URL` and `SESSION_SECURE_COOKIE=true`. Allow ingress only through [Railway's edge](https://docs.railway.com/networking/public-networking/specs-and-limits). When Railway injects `RAILWAY_ENVIRONMENT_ID`, Laravel trusts forwarded host and protocol from the immediate peer. Keep request and query logs free of contact details and credentials.
+- Use `DB_CONNECTION=mysql` and supply `DB_HOST` (certificate hostname), `DB_PORT` (usually 4000), `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` as private service variables. Leave `DB_URL` unset. For [TiDB Cloud Starter or Essential](https://docs.pingcap.com/tidbcloud/secure-connections-to-serverless-clusters/) set `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt` to enable TLS with server verification. Validate the CA for the actual tier before release.
+- In the Railway service, open **[Settings → Deploy](https://railway.com/changelog/2025-01-10-pre-deploy-command) → [Pre-Deploy Command](https://docs.railway.com/deployments/pre-deploy-command)**. The command to configure after approval is `php artisan migrate --force`. Railway runs it once per deployment in a separate container before the new version takes traffic. Volumes are unavailable. Failure blocks the release without automatic retry. Use backward-compatible schema changes while the previous version serves traffic.
+- The manual **Railway production release** workflow requires repository variable `P0_BACKUP_RESOLVED=true`, an owner-approved full `APPROVED_DEPLOY_SHA` and a matching dispatch input on `main`. Protect GitHub's `production` environment with required reviewers and main-only access before adding the environment-scoped project token `RAILWAY_TOKEN` and `RAILWAY_SERVICE` variable. Clear the SHA after use. The [CLI's CI mode](https://docs.railway.com/cli/deploying) reports build completion. Verify rollout and health separately.
+
+### Database compatibility checks
+
+CI runs migrations and the suite on disposable MySQL 8.4 alongside SQLite, then independently builds and checks the production image. MySQL returns `TIME` with seconds where SQLite preserves the submitted minutes. Test assertions allow both exact representations. Rehearse the target TiDB version separately before release.
+
+- Registration and onboarding wrap `CreateCoachAssignmentRequest::handle` in outer transactions. Laravel uses savepoints here. The schedule decisions reviewed at baseline each have their own transaction. Check for nesting when changing them. [TiDB supports savepoints since 6.2](https://docs.pingcap.com/tidb/stable/sql-statement-savepoint/). Pessimistic transactions require `tidb_constraint_check_in_place_pessimistic` enabled and retain locks after rollback to a savepoint. Verify the target lock mode and concurrent decisions.
+- The baseline migrations contain no stored procedures, triggers, temporary tables or FULLTEXT/SPATIAL indexes. Verify [foreign keys](https://docs.pingcap.com/tidb/stable/foreign-key/) (GA in TiDB 8.5), including user self-references, and rehearse the multi-column user changes and rollbacks against [TiDB ALTER TABLE limitations](https://docs.pingcap.com/tidbcloud/sql-statement-alter-table/).
 
 ## CSV import
 

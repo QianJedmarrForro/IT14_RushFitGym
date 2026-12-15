@@ -73,7 +73,7 @@ class MvpMembershipRulesTest extends TestCase
         $member = User::factory()->create(['approval_status' => 'approved', 'coach_id' => $coach->id]);
         foreach ([['07:00', '07:01'], ['20:59', '21:00']] as [$from, $until]) {
             $this->actingAs($member)->post(route('member.availability.update'), ['available_days' => ['monday'], 'available_from' => $from, 'available_until' => $until])->assertSessionHasNoErrors();
-            $this->assertSame($until, $member->fresh()->available_until);
+            $this->assertContains($member->fresh()->available_until, [$until, $until.':00']);
         }
     }
 }
