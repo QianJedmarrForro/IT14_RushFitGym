@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: railway-production
@@ -33,6 +34,16 @@ jobs:
           sh tests/release-artifacts.sh
           docker run --rm -v "$PWD:/app:ro" composer:2 validate --no-check-publish
           docker run --rm -v "$PWD:/app:ro" composer:2 audit --locked --no-dev
+      - name: Require a passing main build for the approved commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0].conclusion')
+          if [ "$current" != "$GITHUB_SHA" ] || [ "$result" != success ]; then
+            echo "::error::The approved commit must still be main and pass its tests."
+            exit 1
+          fi
       - name: Stage only Docker build inputs outside the checkout
         run: |
           mkdir "$RUNNER_TEMP/release"

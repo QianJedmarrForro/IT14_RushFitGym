@@ -104,6 +104,11 @@ jobs:
         run: docker build -t rushfit:ci .
       - name: Check runtime dependencies, image contents and HTTP behavior
         run: sh tests/image-smoke.sh rushfit:ci
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehearse migrations, session cookies, backup and restore locally
+        run: node tests/staging-rehearsal.mjs rushfit:ci
       - name: Report production advisories (enforced on release)
         run: |
           docker run --rm -v "$PWD:/app:ro" composer:2 audit --locked --no-dev || {
