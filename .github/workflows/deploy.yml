@@ -1,0 +1,52 @@
+name: Railway production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Full main commit SHA approved by the owner for deployment
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: railway-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.P0_BACKUP_RESOLVED == 'true' &&
+      inputs.approved_sha == github.sha &&
+      vars.APPROVED_DEPLOY_SHA == github.sha
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Block tracked backup artifacts and vulnerable production dependencies
+        run: |
+          if [ -n "$(git ls-files -- 'tmp/*.sql' 'tmp/*.zip')" ]; then
+            echo "::error::Tracked backup or submission archives require owner review and removal."
+            exit 1
+          fi
+          docker run --rm -v "$PWD:/app:ro" composer:2 validate --no-check-publish
+          docker run --rm -v "$PWD:/app:ro" composer:2 audit --locked --no-dev
+      - name: Stage only Docker build inputs outside the checkout
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          git archive HEAD Dockerfile .dockerignore docker app artisan bootstrap config \
+            database/migrations database/seeders public resources routes composer.json composer.lock \
+            package.json package-lock.json vite.config.js | tar -xC "$RUNNER_TEMP/release"
+      - name: Submit the approved source to Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+        run: |
+          : "${RAILWAY_TOKEN:?Missing protected project token}" "${RAILWAY_SERVICE:?Missing service}"
+          docker run --rm --entrypoint railway -e RAILWAY_TOKEN -v "$RUNNER_TEMP/release:/app:ro" -w /app \
+            ghcr.io/railwayapp/cli:latest up --ci --service "$RAILWAY_SERVICE"

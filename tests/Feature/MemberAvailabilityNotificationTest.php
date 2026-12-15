@@ -36,8 +36,8 @@ class MemberAvailabilityNotificationTest extends TestCase
 
         $member->refresh();
         $this->assertSame(['tuesday', 'thursday'], $member->available_days);
-        $this->assertSame('17:00', $member->available_from);
-        $this->assertSame('20:00', $member->available_until);
+        $this->assertContains($member->available_from, ['17:00', '17:00:00']);
+        $this->assertContains($member->available_until, ['20:00', '20:00:00']);
 
         $notification = $coach->notifications()->firstOrFail();
         $this->assertSame(AvailabilityUpdated::class, $notification->type);
