@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CoachCalendarNoteController;
 use App\Http\Controllers\CoachPortalController;
 use App\Http\Controllers\MemberAvailabilityController;
 use App\Http\Controllers\MemberOnboardingController;
@@ -76,6 +77,10 @@ Route::prefix('admin')->middleware(['auth', 'role:staff'])->group(function () {
 Route::prefix('coach')->middleware(['auth', 'role:coach'])->group(function () {
     Route::redirect('/', '/coach/home');
     Route::get('/home', [CoachPortalController::class, 'index'])->name('coach.home');
+    Route::get('/calendar/{date}/{member?}', [CoachCalendarNoteController::class, 'show'])
+        ->where('date', '[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}')->whereNumber('member')->name('coach.calendar.show');
+    Route::put('/calendar/{date}/{member}', [CoachCalendarNoteController::class, 'update'])
+        ->where('date', '[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}')->whereNumber('member')->name('coach.calendar.update');
     Route::get('/clients', [CoachPortalController::class, 'clients'])->name('coach.clients');
     Route::get('/approvals', [CoachPortalController::class, 'approvals'])->name('coach.approvals');
     Route::post('/approvals/{coachRequest}/approve', [CoachPortalController::class, 'approve'])->name('coach.approvals.approve');
