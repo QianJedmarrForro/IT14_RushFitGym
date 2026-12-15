@@ -15,9 +15,15 @@ class PaymentController extends Controller
 {
     public function index(): View
     {
+        $today = now('Asia/Manila')->toImmutable()->startOfDay();
+
         return view('admin.payments', [
+            'today' => $today,
             'transactions' => MembershipTransaction::query()->with('member:id,name,email,member_id')->latest('submitted_at')->paginate(20),
-            'collectedToday' => MembershipTransaction::query()->where('status', 'paid')->whereDate('processed_at', today())->sum('amount'),
+            'collectedToday' => MembershipTransaction::query()->where('status', 'paid')
+                ->where('processed_at', '>=', $today->utc())
+                ->where('processed_at', '<', $today->addDay()->utc())
+                ->sum('amount'),
             'collectedThirtyDays' => MembershipTransaction::query()->where('status', 'paid')->where('processed_at', '>=', now()->subDays(30))->sum('amount'),
             'pendingCount' => MembershipTransaction::query()->where('status', 'pending')->count(),
         ]);
@@ -43,7 +49,7 @@ class PaymentController extends Controller
                 'membership_ends_at' => $start->addDays($payment->duration_days),
             ]);
             $payment->update(['status' => 'paid', 'processed_at' => now(), 'processed_by' => $request->user()->id]);
-            $member->notify(new PortalAlert('Payment approved', $payment->reference.' was approved. Your membership now ends '.$member->membership_ends_at->format('M j, Y H:i').'.', route('member.transactions', absolute: false)));
+            $member->notify(new PortalAlert('Payment approved', $payment->reference.' was approved. Your membership now ends '.$member->membership_ends_at->copy()->timezone('Asia/Manila')->format('M j, Y g:i A').'.', route('member.transactions', absolute: false)));
         });
 
         return back()->with('status', $transaction->reference.' was marked paid.');
