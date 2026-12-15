@@ -47,7 +47,7 @@ jobs:
       - name: Stage only Docker build inputs outside the checkout
         run: |
           mkdir "$RUNNER_TEMP/release"
-          git archive HEAD Dockerfile .dockerignore docker app artisan bootstrap config \
+          git archive HEAD Dockerfile .dockerignore railway.json docker app artisan bootstrap config \
             database/migrations database/seeders public resources routes composer.json composer.lock \
             package.json package-lock.json vite.config.js | tar -xC "$RUNNER_TEMP/release"
       - name: Submit the approved source to Railway
