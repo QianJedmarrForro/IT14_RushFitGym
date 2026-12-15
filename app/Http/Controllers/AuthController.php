@@ -105,7 +105,7 @@ class AuthController extends Controller
             ]);
 
             $user->update(['member_id' => 'RFG-'.str_pad((string) $user->id, 6, '0', STR_PAD_LEFT)]);
-            $createCoachRequest->handle($user, isset($data['preferred_coach']) ? (int) $data['preferred_coach'] : null);
+            $createCoachRequest->handle($user, isset($data['preferred_coach']) ? (int) $data['preferred_coach'] : null, $data['preferred_date'] ?? null);
             MembershipTransaction::pendingFor($user, 'registration', $data['membership_plan']);
             Notification::send(
                 User::query()->where('role', 'staff')->get(),

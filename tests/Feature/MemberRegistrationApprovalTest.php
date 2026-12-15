@@ -48,6 +48,42 @@ class MemberRegistrationApprovalTest extends TestCase
         ]);
     }
 
+    public function test_requested_coach_sees_the_members_weekly_hours_and_preferred_date(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 15)->setTime(16, 10));
+        $coach = User::factory()->create(['role' => 'coach', 'approval_status' => 'approved']);
+
+        $this->post(route('register.store'), $this->registrationData([
+            'preferred_coach' => $coach->id,
+            'preferred_date' => '2026-12-16',
+        ]))->assertSessionHasNoErrors()->assertRedirect(route('member.home'));
+
+        $this->actingAs($coach)->get(route('coach.approvals'))->assertOk()
+            ->assertSeeTextInOrder(['Pending requests', 'Monday, Wednesday', '7:00 AM–9:00 AM', 'Preferred date: Dec 16, 2026']);
+
+        $message = $coach->notifications()->sole()->data['message'];
+        $this->assertStringContainsString('Monday, Wednesday', $message);
+        $this->assertStringContainsString('7:00 AM–9:00 AM', $message);
+        $this->assertStringContainsString('Preferred date: Dec 16, 2026', $message);
+
+        $otherCoach = User::factory()->create(['role' => 'coach']);
+        $this->actingAs($otherCoach)->get(route('coach.approvals'))
+            ->assertOk()->assertDontSeeText('Monday, Wednesday')->assertDontSeeText('Dec 16, 2026');
+    }
+
+    public function test_preferred_date_cannot_be_before_today_in_manila(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 15)->setTime(16, 10));
+        $coach = User::factory()->create(['role' => 'coach', 'approval_status' => 'approved']);
+        $this->get(route('register'))->assertOk()->assertSee('name="preferred_date"', false)
+            ->assertSee('min="2026-12-16"', false);
+        $this->post(route('register.store'), $this->registrationData([
+            'preferred_coach' => $coach->id,
+            'preferred_date' => '2026-12-15',
+        ]))->assertSessionHasErrors('preferred_date');
+        $this->assertDatabaseCount('coach_assignment_requests', 0);
+    }
+
     public function test_pending_member_sees_status_and_can_open_profile(): void
     {
         $member = User::factory()->create([

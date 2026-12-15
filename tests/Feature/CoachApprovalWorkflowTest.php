@@ -41,6 +41,17 @@ class CoachApprovalWorkflowTest extends TestCase
         $this->assertSame('Coach request approved', $member->notifications()->latest()->first()->data['title']);
     }
 
+    public function test_coach_can_review_an_older_request_without_saved_availability(): void
+    {
+        $coach = User::factory()->create(['role' => 'coach']);
+        $member = User::factory()->create(['coaching_preference' => 'personal']);
+        app(CreateCoachAssignmentRequest::class)->handle($member, $coach->id);
+
+        $this->actingAs($coach)->get(route('coach.approvals'))->assertOk()
+            ->assertSeeTextInOrder(['Pending requests', $member->name, 'Availability not provided'])
+            ->assertDontSeeText('12:00 AM–12:00 AM');
+    }
+
     public function test_schedule_update_waits_for_admin_then_applies_and_notifies_coach(): void
     {
         Carbon::setTestNow('2026-12-08 10:15:00');
