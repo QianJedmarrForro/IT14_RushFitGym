@@ -1,0 +1,170 @@
+RushFit Gym | AI handoff for deployment review
+15 December 2026, Asia/Manila
+
+START HERE
+
+Help me prepare RushFit Gym for its first production deployment. Read this
+handoff and verify the current branch, working tree and relevant files before
+making changes. Start with the public backup and production configuration.
+Explain what you can confirm and propose the smallest independently testable
+fixes. Keep the local exam demo working. Do not deploy, rewrite shared history,
+rotate live credentials, delete data or publish private details without my
+explicit approval. Never ask me to paste secrets or client records into chat.
+
+DECISION AND BASELINE
+
+The core Lab 2 flow passed in an isolated local environment. Hold public
+production deployment until the release gates below have evidence. No hosting
+provider, production domain, live database or deployment target was verified.
+
+Repository  https://github.com/QianJedmarrForro/IT14_RushFitGym
+Board       https://github.com/users/QianJedmarrForro/projects/1/views/2
+Main CI     https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48765350192
+Reviewed    main at 024193a27c2bda892dc0017f9f9a56f6bbaaf180
+Stack       Laravel 13.44.1, PHP 8.5, Blade, Vite, MySQL 8.4, Docker Compose
+
+Local and remote main matched on the review date. Six earlier documentation
+changes remain uncommitted in README.md and docs/{build_scope_sheet.py,
+mvp-scope-sheet.md, mvp-scope-sheet.pdf, submission-checklist.md,
+submission-package.md}. Preserve them. The updated scope PDF includes the ERD.
+This handoff is a separate local file. The audit changed no application code.
+
+WHAT WORKS
+
+1. Members register or staff import a CSV. The 14-column file creates a pending
+   registration payment. The six-column roster preserves ID and approval state.
+   Imported members must change their temporary password. Short-roster members
+   complete missing profile details before a payment is created. Valid rows
+   survive bad rows, and rejected records get numbered reasons.
+2. Staff approve the application and separately confirm cash. Each purchase
+   keeps its price and duration. A paid renewal adds days to a future expiry
+   or starts now. Repeating a payment decision cannot extend access twice.
+3. Staff scan a member QR or enter the ID. New visits require paid access and
+   stop exactly at expiry. An existing visit can still close after expiry.
+   Members see their own visits. The QR contains a static ID.
+4. Staff, coach and member routes have role checks. The app includes profile
+   and password changes, plan and coach creation, coaching requests, staff
+   review of schedule changes and in-app notifications.
+
+RELEASE GATES IN PRIORITY ORDER
+
+P0  Contain the public database backup immediately.
+    GitHub main still lists tmp/rushfit-before-mvp.sql, introduced in ddc90b7.
+    Local inspection confirmed user and session inserts. One email was outside
+    common test domains. That alone does not establish that a person is real.
+    /tmp/ is ignored but these files were already tracked. Other tracked items
+    include screenshots and an old submission ZIP. Do not forward the backup.
+    Privately identify the data owner and scope. Invalidate affected sessions
+    and rotate or reset any exposed live credentials. Remove tracked runtime
+    artifacts from the release branch and add a CI check against reintroduction.
+    Coordinate any needed history cleanup with collaborators and GitHub.
+    A deletion commit alone leaves older versions accessible.
+    Pass when the owner has documented containment, remaining exposure and
+    recovery decisions, and a clean checkout and release contain no backups.
+
+P0  Separate production configuration and account setup from the demo.
+    docker-compose.yml sets local/debug mode, localhost HTTP, fixed database
+    credentials and a host-published MySQL port. docker/entrypoint.sh runs
+    migrations and db:seed on every start. database/seeders/DatabaseSeeder.php
+    calls DemoAccountsSeeder and AttendanceSeeder, including a known staff
+    login and fake visits. Simply changing APP_ENV will not disable this.
+    Use a production-specific configuration, injected secrets, stable APP_KEY,
+    private MySQL, HTTPS public URL, secure session cookies and debug off.
+    Allow demo seeding only by explicit local opt-in. Provide secure initial
+    staff provisioning and review any database already seeded. Exclude private
+    env variants, keys and storage data from the image build context.
+    Pass on a fresh production-like database and again after a restart with no
+    demo users or visits, valid plan data and only authorized staff access.
+
+P0  Replace the development server and protect public account entry points.
+    Dockerfile uses PHP CLI and the entrypoint runs php artisan serve. Choose a
+    production runtime such as PHP-FPM behind Nginx or managed Laravel hosting.
+    Serve only public/, terminate TLS, configure trusted proxies for the chosen
+    host, run with least privilege and make migrations a controlled release step.
+    No app-level throttling was found on POST /login or POST /register in
+    routes/web.php and AuthController. Add and test appropriate rate limits.
+    Define staff and coach recovery and expiry for temporary member passwords.
+    Pass when HTTPS, cookies, login, throttling, password replacement, role
+    boundaries and the /up health check work on staging.
+
+P1  Correct reporting and workflow inconsistencies before staff rely on them.
+    These are source-review findings. Add regression tests before changing code.
+
+    A. The app uses UTC. Admin/AttendanceController uses Manila day boundaries,
+       but Admin/OverviewController and Admin/PaymentController use today() in
+       UTC. Member transactions and payment notifications also format timestamps
+       differently from the QR pass. Store UTC and use one Manila display and
+       reporting policy. Test a 07:00 Manila payment and visit, both sides of
+       local midnight, and the exact expiry instant across all relevant views.
+
+    B. MemberCsvImporter records personal/group preferences on full imports
+       without creating a coach request. Nine of twelve synthetic sample rows
+       use these preferences. member/coach.blade.php promises staff assignment,
+       but routes/web.php has no manual assignment action. Decide with the gym
+       who assigns a coach. Implement that path or correct the promise. Cover
+       unassigned, self-guided, pending, declined and reassignment cases.
+
+    C. CoachPortalController and Admin/CoachScheduleUpdateController skip stale
+       decisions inside a transaction but still report success afterward.
+       The member coach view can show 'Waiting' on a declined request. Return
+       the real outcome. Test two decisions from different tabs and verify the
+       stored decision, message and notification count.
+
+    D. Staff scans toggle entry and exit. A repeated submission can reverse a
+       visit. Decide how to distinguish an accidental retry from a real exit.
+       Test duplicated requests and two scanners against MySQL. Agree on a
+       staff identity check for static IDs or adopt rotating passes if required.
+
+P1  Prove recovery and release readiness.
+    Build a fresh production image in CI. The existing workflow checks SQLite
+    tests, JavaScript, Vite and Compose syntax. Add a MySQL integration job,
+    staging smoke tests, dependency checks and an image review. Exercise
+    concurrent payment, renewal and attendance decisions. Test an encrypted
+    backup restore into a new database and a rollback to a prior release.
+    Assign owners for uptime, errors, disk use, backups and incident response.
+    Keep logs free of credentials and personal records. Replace the test
+    contact address in resources/views/coach/contactmembers.blade.php.
+    Pass when a tagged build can be deployed, monitored, restored and rolled
+    back on staging, with live data excluded from the rehearsal.
+
+EVIDENCE FROM 15 DECEMBER
+
+- composer validate --no-check-publish passed. php artisan test --compact
+  passed 72 tests with 420 assertions using in-memory SQLite. The sandbox
+  initially blocked vendor/autoload.php. A normal approved shell passed.
+- npm test passed 2 tests. npm run build passed with an optional font fallback
+  warning. docker compose config --quiet passed. GitHub main CI was green.
+- A cached local image and fresh MySQL volumes passed tests/browser/mvp.mjs
+  on loopback with external browser requests blocked. Checked 147 source
+  files against the checkout. Import, password change, separate approvals,
+  QR image check-in, manual checkout, history and a forbidden staff URL passed.
+  The physical camera, fresh image build and internet-facing TLS were untested.
+- Recreating both isolated containers retained the key fingerprint, 13 members
+  including a seeded member, one paid transaction and four completed visits.
+  This tested persistence, not backup recovery. Containers and network were
+  removed. The two synthetic audit volumes remain under rushfit-audit-1215-18153.
+- For another browser run, use a new isolated database and set MVP_BASE_URL
+  to its loopback URL. The script writes accounts, payments and attendance.
+  Run node with the absolute path to tests/browser/mvp.mjs from a scratch
+  directory so its screenshot does not overwrite the tracked repository copy.
+  Never run this script against a shared or production database.
+
+PROJECT STATUS AND CLIENT DECISIONS
+
+GitHub issues #1, #2, #3, #8 and #9 are closed. #3 closed after the earlier
+board snapshot. #10 covers client confirmation and #11 covers the panel and
+individual rehearsal. Both are open. PR #12 changes one coach icon and remains
+open. PRs #4, #6 and #7 have no review comments. The December 11 checklist is
+historical. Verify current GitHub state before changing it. The release gates
+above are proposed work, not tickets already filed on GitHub.
+
+Confirm the official team name, approved records and rules, support contacts,
+hosting target, backup owner and recovery expectations. The 12-row CSV is
+synthetic. Cash-only payment, static QR and deferred email/report exports are
+Lab 2 scope decisions. Confirm what the client needs at launch. Separate those
+choices from the technical requirements for handling real member data.
+
+Useful references
+https://laravel.com/php/docs/deployment
+https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
+docs/business-rules.md, docs/erd.md, docs/panel-test-cases.md, tests/Feature/

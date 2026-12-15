@@ -111,10 +111,14 @@ For a repeatable Chrome browser rehearsal, start a **disposable**, seeded Docker
 - [Imported-member access story](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/1)
 - [Membership and attendance story](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/2)
 - [Build, test and evidence story](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/3)
+- [Roster imports and retries](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/8)
+- [Staff attendance and open visits](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/9)
+- [Demo roster and rule confirmation](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/10)
+- [Panel and live-change rehearsal](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/11)
 - [Verification record](docs/verification.md)
 
 The saved November 2026 proposal calls for rotating time-sensitive QR codes and coach/member email inquiries. This MVP uses static member-ID QR with live subscription checks; those additional features are explicitly deferred in the Scope Sheet for team/client confirmation.
 
 ## Lab Exam 2 submission
 - [Submission package and final steps](docs/submission-package.md)
-- [Project board](https://github.com/users/QianJedmarrForro/projects/1)
+- [Project board](https://github.com/users/QianJedmarrForro/projects/1/views/2)
