@@ -8,15 +8,15 @@
 @php
     $plans=\App\Models\MembershipPlan::query()->pluck('name','slug')->all();
     $isApproved=$member->approval_status==='approved';
-    $isActive=$member->hasActiveMembership();
-    $accessStatus=$isActive ? 'Active' : ($isApproved ? ($member->membership_ends_at ? 'Expired' : 'Awaiting payment') : ucfirst($member->approval_status));
+    $isActive = $hasPass;
+    $accessStatus=$isActive ? 'Active' : ($isApproved ? ($member->membership_ends_at?->lte(now()) ? 'Expired' : 'Awaiting payment') : ucfirst($member->approval_status));
     $hasCoach=$member->coaching_preference!=='self_guided';
     $coachRequest=$member->latestCoachRequest;
 @endphp
 
 <div class="member-page member-page-pass">
 
-        @if(session('status'))<div class="notice">{{ session('status') }}</div>@elseif(!$isApproved)<div class="notice">Membership application submitted for review.</div>@endif
+        @if(session('status'))<div class="notice">{{ session('status') }}</div>@elseif($member->approval_status === 'pending')<div class="notice">Membership application submitted for review.</div>@endif
         <header class="hero"><p class="kicker">Member portal</p><h1>Welcome, {{ $member->name }}</h1><p>Manage your membership, payments, and conversations.</p></header>
 
         <section class="summary" aria-label="Membership summary">
@@ -51,12 +51,23 @@
 
 
 
-@if(session('onboarding_submitted'))<dialog class="dialog" id="approvalDialog"><div class="dialog-body"><h2>Waiting for admin approval</h2><p>Your membership application was submitted. You can use the portal now, but the QR pass appears only after an administrator approves your account.</p><button class="lime-button" id="closeDialog" type="button">Continue to member portal</button></div></dialog><script>var approvalDialog=document.getElementById('approvalDialog');if(approvalDialog.showModal){approvalDialog.showModal()}else{approvalDialog.setAttribute('open','')}document.getElementById('closeDialog').onclick=function(){approvalDialog.close()}</script>@endif
+@if(session('onboarding_submitted') && $member->approval_status === 'pending')<dialog class="dialog" id="approvalDialog"><div class="dialog-body"><h2>Waiting for admin approval</h2><p>Your membership application was submitted. You can use the portal now, but the QR pass appears after staff approve your application and confirm your cash payment.</p><button class="lime-button" id="closeDialog" type="button">Continue to member portal</button></div></dialog><script>var approvalDialog=document.getElementById('approvalDialog');if(approvalDialog.showModal){approvalDialog.showModal()}else{approvalDialog.setAttribute('open','')}document.getElementById('closeDialog').onclick=function(){approvalDialog.close()}</script>@endif
 
-@if(!$isApproved)
+@if($member->approval_status === 'declined')
+<section class="card info-card"><h2>Application declined</h2><p>Contact the front desk to review your application.</p></section>
+@elseif(!$isApproved)
 <section class="card info-card"><h2>Waiting for administrator approval</h2><p>Your membership application is being reviewed. Your QR pass will appear after application approval and cash-payment confirmation.</p></section>
-<!-- QR generator only loads for active access. -->
-@elseif($isActive)
+@elseif(!$isActive)
+<section class="card info-card">
+    @if($accessStatus === 'Expired')
+        <h2>Awaiting payment</h2>
+        <p>Your pass has expired. <a href="{{ route('member.transactions') }}">Renew your membership</a> to restore access.</p>
+    @else
+        <h2>Cash confirmation</h2>
+        <p>Your QR pass will appear when the front desk confirms payment and issues your member ID.</p>
+    @endif
+</section>
+@else
 @vite('resources/js/member-qr.js')
 @endif
 

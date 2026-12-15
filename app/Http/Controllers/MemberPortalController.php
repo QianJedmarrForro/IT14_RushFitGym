@@ -16,7 +16,11 @@ class MemberPortalController extends Controller
 
         $member = $request->user()->load(['coach', 'latestCoachRequest.coach']);
 
-        return view('member.pass', ['member' => $member]);
+        $hasPass = $member->hasActiveMembership()
+            && filled($member->member_id)
+            && $member->membershipTransactions()->where('status', 'paid')->exists();
+
+        return view('member.pass', ['member' => $member, 'hasPass' => $hasPass]);
     }
 
     public function coach(Request $request): View|RedirectResponse
