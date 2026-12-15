@@ -22,6 +22,15 @@ class CoachPortalController extends Controller
         return view('coach.dashboard', ['coach' => $coach, 'clients' => $this->activeClients($coach), 'pendingCount' => $coach->incomingCoachRequests()->where('status', 'pending')->count()]);
     }
 
+    public function contacts(Request $request): View
+    {
+        $clients = $request->user()->linkedMembers()
+            ->orderBy('name')->orderBy('id')
+            ->paginate(20, ['id', 'name', 'email', 'phone']);
+
+        return view('coach.contactmembers', compact('clients'));
+    }
+
     public function clients(Request $request): View
     {
         return view('coach.clients', ['coach' => $request->user(), 'clients' => $this->activeClients($request->user())]);
@@ -88,6 +97,6 @@ class CoachPortalController extends Controller
     /** @return Collection<int, User> */
     private function activeClients(User $coach): Collection
     {
-        return User::query()->where('role', 'member')->where('coach_id', $coach->id)->where('approval_status', 'approved')->orderBy('name')->get();
+        return $coach->linkedMembers()->where('approval_status', 'approved')->orderBy('name')->get();
     }
 }

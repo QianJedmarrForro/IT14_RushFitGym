@@ -83,7 +83,7 @@ Route::prefix('coach')->middleware(['auth', 'role:coach'])->group(function () {
     Route::get('/availability', [CoachPortalController::class, 'availability'])->name('coach.availability');
     Route::post('/availability', [CoachPortalController::class, 'updateAvailability'])->name('coach.availability.update');
     Route::redirect('/schedule', '/coach/availability');
-    Route::view('/contact', 'coach.contactmembers')->name('coach.contact');
+    Route::get('/contact', [CoachPortalController::class, 'contacts'])->name('coach.contact');
 });
 
 // Member pages
