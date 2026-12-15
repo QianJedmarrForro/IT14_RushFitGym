@@ -10,6 +10,20 @@ use Tests\TestCase;
 
 class DeploymentTest extends TestCase
 {
+    public function test_railway_release_includes_the_production_docker_configuration(): void
+    {
+        $this->assertFileExists(base_path('railway.json'));
+        $config = json_decode(file_get_contents(base_path('railway.json')), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('DOCKERFILE', $config['build']['builder']);
+        $this->assertSame('Dockerfile', $config['build']['dockerfilePath']);
+        $this->assertSame(['php artisan migrate --force'], $config['deploy']['preDeployCommand']);
+        $this->assertSame('/up', $config['deploy']['healthcheckPath']);
+        $this->assertArrayNotHasKey('startCommand', $config['deploy']);
+
+        $workflow = file_get_contents(base_path('.github/workflows/deploy.yml'));
+        $this->assertMatchesRegularExpression('/git archive HEAD [^\\n]*\\brailway\\.json\\b/', $workflow);
+    }
+
     public function test_direct_requests_cannot_spoof_the_public_host_or_scheme(): void
     {
         $this->withHeaders([
