@@ -1,7 +1,7 @@
 # RushFit Gym business rules
 
 ## Plans and payment
-- Plans use exact calendar days: Basic Monthly 30 days / PHP 1,200; Quarterly Standard 90 days / PHP 3,200; Annual VIP 365 days / PHP 10,800.
+- Plans use exact calendar days: Basic Monthly 30 days / PHP 500; Quarterly Standard 90 days / PHP 3,200; Annual VIP 365 days / PHP 10,800.
 - Only active plans can be purchased. The submitted transaction snapshots the decimal price and duration; subsequent catalog changes do not change that purchase.
 - Application approval and cash-payment confirmation are separate actions. An approved application alone does not activate access.
 - Staff confirms collected cash on Payments only after approving the member application.
