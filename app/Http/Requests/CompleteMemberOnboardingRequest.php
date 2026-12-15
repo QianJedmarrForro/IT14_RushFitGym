@@ -35,6 +35,7 @@ class CompleteMemberOnboardingRequest extends FormRequest
             'membership_plan' => ['required', Rule::exists('membership_plans', 'slug')->where('is_active', true)],
             'payment_method' => ['required', Rule::in(['cash'])],
             'coaching_preference' => ['required', Rule::in(['self_guided', 'personal', 'group'])],
+            'preferred_date' => ['exclude_if:preferred_coach,null', 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.now('Asia/Manila')->toDateString()],
             'preferred_coach' => [
                 'nullable',
                 Rule::exists('users', 'id')->where(fn ($query) => $query

@@ -102,6 +102,30 @@ class MemberOnboardingFlowTest extends TestCase
             ->assertDontSee('qrcode.min.js');
     }
 
+    public function test_onboarding_shares_weekly_availability_with_or_without_a_preferred_date(): void
+    {
+        $coach = User::factory()->create(['role' => 'coach', 'approval_status' => 'approved']);
+
+        foreach ([null, '2035-01-03'] as $date) {
+            $member = User::factory()->create(['onboarding_completed_at' => null]);
+            $this->actingAs($member)->post(route('member.onboarding.store'), $this->onboardingData([
+                'email' => $member->email,
+                'preferred_coach' => $coach->id,
+                'preferred_date' => $date,
+            ]))->assertSessionHasNoErrors()->assertRedirect(route('member.home'));
+
+            $response = $this->actingAs($coach)->get(route('coach.approvals'))->assertOk()
+                ->assertSeeText('Monday, Wednesday, Friday')
+                ->assertSeeText('5:00 PM–8:00 PM');
+
+            if ($date === null) {
+                $response->assertDontSeeText('Preferred date:');
+            } else {
+                $response->assertSeeText('Preferred date: Jan 3, 2035');
+            }
+        }
+    }
+
     public function test_admin_cannot_approve_member_before_onboarding_is_complete(): void
     {
         $admin = User::factory()->create(['role' => 'staff', 'approval_status' => 'approved']);

@@ -291,6 +291,11 @@
                             <option value="{{ $coach->id }}" {{ (string) old('preferred_coach', $member?->coach_id) === (string) $coach->id ? 'selected' : '' }}>{{ $coach->name }}</option>
                         @endforeach
                     </select>
+                    <div id="preferredDateField" hidden>
+                        <label class="field-label" for="preferred_date">Preferred training date (Manila) <span class="optional">Optional</span></label>
+                        <input class="form-control" id="preferred_date" name="preferred_date" type="date" min="{{ now('Asia/Manila')->toDateString() }}" value="{{ old('preferred_date') }}">
+                        <p class="field-error" data-error-for="preferred_date"></p>
+                    </div>
                 </div>
 
                 <hr class="section-divider">
@@ -513,7 +518,7 @@
                 var hasPlan = Boolean(slide.querySelector('input[name="membership_plan"]:checked'));
                 var hasCoaching = Boolean(slide.querySelector('input[name="coaching_preference"]:checked'));
                 var hasPayment = Boolean(slide.querySelector('input[name="payment_method"]:checked'));
-                isValid = hasPlan && hasCoaching && hasPayment;
+                isValid = hasPlan && hasCoaching && hasPayment && validateStandardFields(slide);
             }
 
             stepError.classList.toggle('is-visible', !isValid);
@@ -536,6 +541,8 @@
             if (!needsCoach) {
                 preferredCoach.value = '';
             }
+            document.getElementById('preferredDateField').hidden = !preferredCoach.value;
+            document.getElementById('preferred_date').disabled = !preferredCoach.value;
         }
 
         nextButton.addEventListener('click', function () {
@@ -570,7 +577,7 @@
                 showFieldError(field, '');
             }
 
-            if (field.name === 'coaching_preference') {
+            if (field.name === 'coaching_preference' || field.name === 'preferred_coach') {
                 updateCoachPicker();
             }
 
