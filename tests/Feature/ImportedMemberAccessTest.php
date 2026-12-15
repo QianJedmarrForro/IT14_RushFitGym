@@ -21,12 +21,14 @@ class ImportedMemberAccessTest extends TestCase
         $credentials = $response->viewData('credentials');
         $this->assertCount(12, $credentials);
         $member = User::where('email', $credentials[0]['email'])->firstOrFail();
+        $this->assertTrue($member->temporary_password_expires_at->isFuture());
         $this->assertTrue(Hash::check($credentials[0]['password'], $member->password));
         $this->post(route('logout'));
         $this->post(route('login.store'), ['role' => 'member', 'email' => $member->email, 'password' => $credentials[0]['password']])->assertRedirect(route('account.password.edit'));
         $this->get(route('member.home'))->assertRedirect(route('account.password.edit'));
         $this->put(route('account.password.update'), ['current_password' => $credentials[0]['password'], 'password' => 'MyNewPassword123!', 'password_confirmation' => 'MyNewPassword123!'])->assertSessionHasNoErrors();
-        $this->assertFalse($member->fresh()->must_change_password);
+        $this->assertFalse($member->refresh()->must_change_password);
+        $this->assertNull($member->temporary_password_expires_at);
         $this->get(route('member.home'))->assertOk()->assertDontSee('Your membership QR');
         $this->actingAs($staff)->post(route('admin.members.approve', $member))->assertSessionHasNoErrors();
         $payment = $member->membershipTransactions()->firstOrFail();

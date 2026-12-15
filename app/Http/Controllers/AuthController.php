@@ -29,7 +29,10 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (! Auth::attempt(['email' => $data['email'], 'password' => $data['password']])) {
+        if (! Auth::attemptWhen(
+            ['email' => $data['email'], 'password' => $data['password']],
+            fn (User $user) => ! $user->temporaryPasswordExpired(),
+        )) {
             return back()
                 ->withErrors(['email' => 'Wrong email or password.'])
                 ->onlyInput('email', 'role');
@@ -50,7 +53,7 @@ class AuthController extends Controller
         $user = $request->user();
 
         if ($user->must_change_password) {
-            return redirect()->route('account.password.edit');
+            return redirect()->route($user->passwordChangeRoute());
         }
 
         if ($user->role === 'member' && $user->onboarding_completed_at === null) {
