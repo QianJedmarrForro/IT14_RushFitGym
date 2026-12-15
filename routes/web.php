@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\CoachController as AdminCoachController;
 use App\Http\Controllers\Admin\CoachScheduleUpdateController;
+use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\MemberCredentialController;
 use App\Http\Controllers\Admin\MemberImportController;
@@ -64,7 +65,7 @@ Route::prefix('admin')->middleware(['auth', 'role:staff'])->group(function () {
     Route::get('/plans', [AdminPlanController::class, 'index'])->name('admin.plans.index');
     Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('admin.plans.create');
     Route::post('/plans', [AdminPlanController::class, 'store'])->name('admin.plans.store');
-    Route::view('/contact', 'admin.contact')->name('admin.contact');
+    Route::match(['get', 'post'], '/contact', AdminContactController::class)->name('admin.contact');
     Route::get('/profile', [AdminProfileController::class, 'show'])->name('admin.profile.show');
     Route::put('/profile', [AdminProfileController::class, 'update'])->name('admin.profile.update');
     Route::get('/change-password', [AdminProfileController::class, 'editPassword'])->name('admin.password.edit');
