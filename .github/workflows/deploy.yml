@@ -30,10 +30,7 @@ jobs:
           persist-credentials: false
       - name: Block tracked backup artifacts and vulnerable production dependencies
         run: |
-          if [ -n "$(git ls-files -- 'tmp/*.sql' 'tmp/*.zip')" ]; then
-            echo "::error::Tracked backup or submission archives require owner review and removal."
-            exit 1
-          fi
+          sh tests/release-artifacts.sh
           docker run --rm -v "$PWD:/app:ro" composer:2 validate --no-check-publish
           docker run --rm -v "$PWD:/app:ro" composer:2 audit --locked --no-dev
       - name: Stage only Docker build inputs outside the checkout
