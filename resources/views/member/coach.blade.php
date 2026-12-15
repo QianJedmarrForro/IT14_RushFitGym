@@ -14,8 +14,10 @@
             <section class="card">
                 <div class="coach-head"><div class="avatar">{{ str($member->coach->name)->substr(0, 1)->upper() }}</div><div><h2>{{ $member->coach->name }}</h2><p>Your assigned Rush Gym coach</p></div></div>
                 <dl class="facts">
-                    <div><dt>Email</dt><dd>{{ $member->coach->email }}</dd></div>
-                    <div><dt>Phone</dt><dd>{{ $member->coach->phone ?: 'Not provided' }}</dd></div>
+                    @if ($shareContact)
+                        <div><dt>Email</dt><dd>{{ $member->coach->email }}</dd></div>
+                        <div><dt>Mobile</dt><dd>{{ $member->coach->phone ?: 'Not provided' }}</dd></div>
+                    @endif
                     <div><dt>Coaching setup</dt><dd>{{ $member->coaching_preference === 'personal' ? 'Personal 1-on-1 Coaching' : 'Group Class Coaching' }}</dd></div>
                     <div><dt>Member availability</dt><dd>{{ collect($member->available_days ?? [])->map(fn ($day) => ucfirst($day))->join(', ') }}</dd></div>
                 </dl>

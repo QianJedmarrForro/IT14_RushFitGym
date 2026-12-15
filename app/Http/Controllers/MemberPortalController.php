@@ -25,7 +25,11 @@ class MemberPortalController extends Controller
             return redirect()->route('member.onboarding.show');
         }
 
-        return view('member.coach', ['member' => $request->user()->load(['coach', 'latestCoachRequest.coach'])]);
+        $member = $request->user()->load(['coach', 'latestCoachRequest.coach']);
+        $shareContact = $member->coach?->role === 'coach'
+            && $member->coach->linkedMembers()->whereKey($member->id)->exists();
+
+        return view('member.coach', compact('member', 'shareContact'));
     }
 
     public function profile(Request $request): View|RedirectResponse

@@ -57,6 +57,16 @@ class User extends Authenticatable
         return $this->hasMany(self::class, 'coach_id');
     }
 
+    /** @return HasMany<User, $this> */
+    public function linkedMembers(): HasMany
+    {
+        return $this->coachedMembers()
+            ->where('role', 'member')
+            ->whereHas('coachAssignmentRequests', fn ($requests) => $requests
+                ->where('coach_id', $this->getKey())
+                ->where('status', 'approved'));
+    }
+
     /** @return HasMany<CoachAssignmentRequest, $this> */
     public function coachAssignmentRequests(): HasMany
     {
