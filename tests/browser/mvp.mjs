@@ -58,6 +58,8 @@ try {
     await staff.goto('/admin/scan-qr');
     await staff.locator('#qrImage').setInputFiles({ name: 'pass.png', mimeType: 'image/png', buffer: Buffer.from(png.split(',')[1], 'base64') });
     await staff.getByText(/Ana Cruz checked in successfully/).waitFor();
+    // Simulate a separate checkout outside the five-second duplicate window.
+    await new Promise(resolve => setTimeout(resolve, 5100));
     await staff.locator('#memberId').fill(memberId);
     await staff.getByRole('button', { name: 'Record attendance' }).click();
     await staff.getByText(/Ana Cruz checked out successfully/).waitFor();

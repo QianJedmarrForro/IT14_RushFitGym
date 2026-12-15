@@ -61,7 +61,7 @@ class MvpMembershipRulesTest extends TestCase
         $this->assertDatabaseEmpty('attendances');
         $member->update(['membership_ends_at' => now()->addSecond()]);
         $this->postJson(route('admin.attendance.scan'), ['member_id' => $member->member_id])->assertOk()->assertJsonPath('action', 'checked_in');
-        $this->travel(2)->seconds();
+        $this->travel(5)->seconds();
         $this->postJson(route('admin.attendance.scan'), ['member_id' => $member->member_id])->assertOk()->assertJsonPath('action', 'checked_out');
         $this->assertNotNull(Attendance::first()->checked_out_at);
         $this->postJson(route('admin.attendance.scan'), ['member_id' => $member->member_id])->assertUnprocessable();

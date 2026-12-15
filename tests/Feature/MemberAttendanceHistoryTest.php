@@ -66,6 +66,7 @@ class MemberAttendanceHistoryTest extends TestCase
             ->assertJsonPath('unread_count', 1)
             ->assertSee('Check-in successful');
 
+        $this->travel(5)->seconds();
         $this->actingAs($staff)
             ->postJson(route('admin.attendance.scan'), ['member_id' => $member->member_id])
             ->assertOk()
