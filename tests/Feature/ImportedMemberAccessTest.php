@@ -33,6 +33,7 @@ class ImportedMemberAccessTest extends TestCase
         $this->post(route('admin.payments.approve', $payment))->assertSessionHasNoErrors();
         $this->actingAs($member->fresh())->get(route('member.home'))->assertOk()->assertSee('Your membership QR');
         $this->actingAs($staff)->postJson(route('admin.attendance.scan'), ['member_id' => $member->member_id])->assertOk()->assertJsonPath('action', 'checked_in');
+        $this->travel(5)->seconds();
         $this->postJson(route('admin.attendance.scan'), ['member_id' => $member->member_id])->assertOk()->assertJsonPath('action', 'checked_out');
         $this->actingAs($member->fresh())->get(route('member.attendance'))->assertOk();
         $this->assertDatabaseCount('attendances', 1);
