@@ -39,7 +39,11 @@
                 @elseif($coachRequest)<span class="coach-name">{{ $coachRequest->coach->name }}</span><p class="request-note"><strong>Training request {{ $coachRequest->status }}</strong>Submitted {{ $coachRequest->requested_at->timezone('Asia/Manila')->format('M j, Y \a\t g:i A') }}.</p>
                 @else<span class="coach-name">Not assigned</span><p>Waiting for coach assignment.</p>@endif
             </article>
-            <article class="card info-card"><h2>Upcoming sessions</h2><p>No sessions scheduled.</p></article>
+            @if ($member->coach?->coach_schedule)
+                @include('member.partials.coach-schedule', ['schedule' => $member->coach->coach_schedule])
+            @else
+                <article class="card info-card"><h2>Upcoming sessions</h2><p>No sessions scheduled.</p></article>
+            @endif
 
             @if($isApproved && $member->coach)
                 <article class="card info-card availability"><h2>Edit schedule availability</h2><form method="POST" action="{{ route('member.availability.update') }}">@csrf

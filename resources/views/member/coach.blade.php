@@ -21,7 +21,15 @@
                 </dl>
             </section>
         @elseif($member->latestCoachRequest)
-            <section class="card empty-state"><div class="empty-icon" aria-hidden="true">⌛</div><h2>Coach request {{ $member->latestCoachRequest->status }}</h2><p>{{ $member->latestCoachRequest->coach->name }} received your request on {{ $member->latestCoachRequest->requested_at->timezone('Asia/Manila')->format('M j, Y \a\t g:i A') }}.</p><span class="pending">Waiting for coach response</span></section>
+            <section class="card empty-state">
+                <h2>Coach request {{ $member->latestCoachRequest->status }}</h2>
+                <p>{{ $member->latestCoachRequest->coach->name }} received your request on {{ $member->latestCoachRequest->requested_at->timezone('Asia/Manila')->format('M j, Y \a\t g:i A') }}.</p>
+                @if ($member->latestCoachRequest->status === 'pending')
+                    <span class="pending">Waiting for coach response</span>
+                @elseif ($member->latestCoachRequest->status === 'declined')
+                    <p>Please contact the front desk for help finding another coach.</p>
+                @endif
+            </section>
         @else
             <section class="card empty-state">
                 <div class="empty-icon" aria-hidden="true">👤</div>
