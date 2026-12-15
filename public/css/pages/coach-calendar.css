@@ -1,0 +1,33 @@
+.calendar-day:hover, .calendar-day:focus-visible {
+    border-color: #66a900;
+    background: var(--lime-soft);
+}
+
+.note-workspace {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 2fr;
+    gap: 24px;
+    padding: 24px;
+}
+
+.note-clients {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    overflow-wrap: anywhere;
+}
+
+.note-workspace textarea {
+    width: 100%;
+    display: block;
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    resize: vertical;
+}
+
+@media (max-width: 760px) {
+    .note-workspace { grid-template-columns: 1fr; padding: 16px; }
+    .calendar-actions { flex-wrap: wrap; }
+}
