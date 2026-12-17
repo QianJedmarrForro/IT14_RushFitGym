@@ -33,6 +33,9 @@ jobs:
       - name: Validate lock file
         run: composer validate --no-check-publish
 
+      - name: Audit locked production dependencies before release approval
+        run: composer audit --locked --no-dev
+
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
@@ -112,8 +115,3 @@ jobs:
           node-version: '22'
       - name: Rehearse migrations, session cookies, backup and restore locally
         run: node tests/staging-rehearsal.mjs rushfit:ci
-      - name: Report production advisories (enforced on release)
-        run: |
-          docker run --rm -v "$PWD:/app:ro" composer:2 audit --locked --no-dev || {
-            echo "::warning::Dependency audit failed. Production release is blocked."
-          }

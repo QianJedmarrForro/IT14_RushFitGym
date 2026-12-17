@@ -36,11 +36,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Block tracked backup artifacts and vulnerable production dependencies
-        run: |
-          sh tests/release-artifacts.sh
-          docker run --rm -v "$PWD:/app:ro" composer:2 validate --no-check-publish
-          docker run --rm -v "$PWD:/app:ro" composer:2 audit --locked --no-dev
+      - name: Reject tracked backup artifacts
+        run: sh tests/release-artifacts.sh
+      - name: Validate Composer lock file
+        run: docker run --rm -v "$PWD:/app:ro" composer:2 validate --no-check-publish
+      - name: Recheck production dependencies for security advisories
+        run: docker run --rm -v "$PWD:/app:ro" composer:2 audit --locked --no-dev
       - name: Stage only Docker build inputs outside the checkout
         run: |
           mkdir "$RUNNER_TEMP/release"
