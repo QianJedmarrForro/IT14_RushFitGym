@@ -1,35 +1,53 @@
-# RushFit Gym MVP Scope Sheet
+# RushFit Gym MVP scope sheet
 
-System/client: RushFit Gym Member and Attendance Portal / RushFit Gym.
-Team working label: RushFit Gym project team. Members from the saved November 2026 proposal: Fritz Andrei E. Besagas, Qian Jedmarr G. Forro, Jose Joenard L. Loja, and Shawn Harry D. Yuson. Confirm the official team label before submission.
+IT14/L · Lab Exam 2 · 11 December 2026
 
-## Main flow
-1. Staff imports client-format CSV; member receives a temporary password privately and changes it at login.
-2. Staff approves the application, then separately confirms collected cash on Payments.
-3. Paid membership activates for the exact purchased duration. Member opens the locally generated QR pass.
-4. Staff scans camera/image QR or enters the member ID to check in/out; member views attendance history.
+**System** RushFit Gym Member and Attendance Portal
 
-## Feature status
-| Feature | Status | Evidence/qualification |
+**Client** RushFit Gym
+
+**Team** RushFit Gym project team (working name)
+
+**Members** Fritz Andrei E. Besagas, Qian Jedmarr G. Forro, Jose Joenard L. Loja and Shawn Harry D. Yuson
+
+## 1. Main flow
+
+1. Staff import a member CSV, review numbered errors and privately issue temporary passwords.
+2. Members change their password at first login. Members on the short roster also complete their profile.
+3. Staff approve any pending application, then confirm cash separately to activate the purchased plan.
+4. Staff scan the QR pass or enter the member ID at entry and exit. Members can review their visits.
+
+## 2. Feature status
+
+| Feature | Status | What the team can demonstrate |
 | --- | --- | --- |
-| Main flow | Done | PHP end-to-end test; MySQL/browser rehearsal recorded separately |
-| Logic 1: payment and expiry | Done | Decimal price/day snapshot, renewal extension, single processing |
-| Logic 2: approval workflow | Done | Separate application/payment approval, stale-decision protection |
-| Logic 3: attendance | Done | Real local QR decode, expiry validation, check-in/out |
-| Roles | Done | Staff/coach/member server-side protection |
-| CSV import | Done | Valid rows preserved, numbered rejection reasons, temporary credentials |
-| Form validation | Done | Required formats and availability boundaries |
-| Docker | Done | App/MySQL, automatic migrations, persistent data/key |
-| Tests and CI | Done | 62 PHP tests / 344 assertions and 2 JS tests pass; PR #4 merged; main CI run 48221447094 passed |
+| Main flow | Done | An imported member can pay, enter, check out and view the visit. |
+| 1. Membership expiry | Done | Renewals add the purchased days to a future expiry or start now. |
+| 2. Payment approval | Done | Approval alone grants no access. Staff can confirm a payment only once. |
+| 3. QR attendance | Done | At expiry, new visits are blocked. An open visit can still be closed. |
+| Login and roles | Done | Staff, coaches and members can only open pages allowed for their role. |
+| CSV import | Done | Six-column rosters and 14-column forms keep valid rows and flag errors. |
+| Form validation | Done | Required fields, unique emails and gym hours (07:00 to 21:00) are checked. |
+| Docker and MySQL | Done | Compose starts both services and runs migrations before serving the app. |
+| Automated tests and CI | Done | 72 PHP and 2 JavaScript tests passed. Main CI passed on commit 024193a. |
+| Client data and sign-off | Partial | The 12-row sample is synthetic. Client confirmation is pending. |
 
-## Left for the Final
-Rotating time-sensitive QR codes, report PDFs/exports, coach-member email inquiries/SMS, richer dashboards, deployment, monitoring, tagged releases and production hardening.
+## 3. Left for the Final
 
-## Changes from proposal
-Compared with the saved November 2026 proposal, this MVP uses static member-ID QR codes with live database expiry validation rather than rotating time-sensitive codes. It supports cash confirmation rather than a broader external-proof workflow, and defers email inquiries and richer reports. These changes focus the exam on a tested membership-to-attendance flow. Team/client approval of these scope changes remains to be confirmed.
+Rotating QR passes, coach email inquiries, report exports, online deployment and monitoring.
 
-## ERD
-Embedded in the one-page PDF; detailed version in erd.md. Domain tables: users, membership_plans, membership_transactions, attendances, coach_assignment_requests, coach_schedule_update_requests and notifications.
+## 4. Changes from the proposal
 
-## Merge and acceptance evidence
-PR #4 merged on 9 December 2026 (16b1c773). Main CI: https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48221447094. Merge proceeded without teammate review; that checklist item remains incomplete.
+A static member ID with a live expiry check lets staff validate passes locally. Staff confirm cash in the portal so the team can demonstrate payment without an external payment provider.
+
+Team and client confirmation of these changes is pending.
+
+## 5. Updated ERD
+
+The [one-page PDF](mvp-scope-sheet.pdf) shows the seven domain tables. See the [schema notes](erd.md) for field details. The plan slug is a logical reference. Each transaction stores the price and duration at purchase.
+
+## Lab 2 evidence
+
+- [Kanban board](https://github.com/users/QianJedmarrForro/projects/1/views/2) and [main CI](https://github.com/QianJedmarrForro/IT14_RushFitGym/actions/runs/48765350192)
+- [Roster import and retries](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/8) and [staff attendance](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/9)
+- [Client confirmation](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/10) and [panel rehearsal](https://github.com/QianJedmarrForro/IT14_RushFitGym/issues/11) remain open. Teammate review evidence is missing for PRs #4, #6 and #7.
