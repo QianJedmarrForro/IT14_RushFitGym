@@ -16,7 +16,7 @@
 
         <p class="eyebrow">Rush Gym Fitness</p>
         <h1 id="welcome-title">Welcome to Rush</h1>
-        <p class="lead">Build Muscle, Boost Energy, and Transform Your Body.</p>
+        <p class="lead">Your fitness goals, coaching schedule, membership, and gym access are ready in one connected portal.</p>
 
         <div class="actions">
             <a class="button button-primary" href="{{ route('login') }}">
