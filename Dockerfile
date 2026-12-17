@@ -2,7 +2,7 @@ FROM node:22-alpine AS frontend
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY resources ./resources
 COPY public ./public
 COPY vite.config.js ./
@@ -14,28 +14,42 @@ WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
-FROM php:8.5-cli
+FROM php:8.5-fpm-alpine AS runtime
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libzip-dev libicu-dev libonig-dev pkg-config \
-    && docker-php-ext-install intl mbstring pdo_mysql zip \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache ca-certificates nginx icu-libs libzip \
+    && apk add --no-cache --virtual .build-deps icu-dev libzip-dev \
+    && docker-php-ext-install -j2 intl pdo_mysql zip \
+    && apk del .build-deps \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf '[www]\nlisten = 127.0.0.1:9000\naccess.log = /dev/null\n' > /usr/local/etc/php-fpm.d/zzz-rushfit.conf
 
 WORKDIR /var/www/html
 COPY --from=dependencies /app/vendor ./vendor
-COPY . .
+COPY app ./app
+COPY bootstrap ./bootstrap
+COPY config ./config
+COPY database/migrations ./database/migrations
+COPY public ./public
+COPY resources/views ./resources/views
+COPY routes ./routes
+COPY artisan composer.json ./
 COPY --from=frontend /app/public/build ./public/build
+COPY docker/nginx.conf /etc/nginx/nginx.conf.template
+COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/rushfit-entrypoint
 
-RUN rm -f bootstrap/cache/*.php \
-    && mkdir -p bootstrap/cache \
-    && php artisan package:discover --ansi
-
-COPY docker/entrypoint.sh /usr/local/bin/rushfit-entrypoint
-
-RUN sed -i 's/\r$//' /usr/local/bin/rushfit-entrypoint \
-    && chmod +x /usr/local/bin/rushfit-entrypoint \
-    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+RUN mkdir -p bootstrap/cache storage/app/private storage/app/public \
+        storage/framework/cache storage/framework/sessions storage/framework/views storage/logs \
+    && php artisan package:discover --ansi \
+    && php artisan storage:link \
     && chown -R www-data:www-data storage bootstrap/cache
 
+ENV APP_ENV=production APP_DEBUG=false PORT=8000 LOG_CHANNEL='"null"'
+USER www-data
 EXPOSE 8000
 ENTRYPOINT ["rushfit-entrypoint"]
+CMD ["web"]
+
+FROM runtime AS demo
+COPY database/seeders ./database/seeders
+
+FROM runtime AS production

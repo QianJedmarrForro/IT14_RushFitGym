@@ -30,3 +30,18 @@ test('attendance submission trims scanned ID, forwards CSRF, and reports backend
     assert.equal(received.headers['X-CSRF-TOKEN'], 'csrf-value');
     await assert.rejects(client(''), /member ID/);
 });
+
+test('a lost response reuses the scan key until the server acknowledges it', async () => {
+    const keys = [];
+    const submit = createAttendanceClient('/scan', 'csrf', async (_, options) => {
+        keys.push(options.headers['Idempotency-Key']);
+        if (keys.length === 1) throw new Error('Offline');
+        return { ok: true, json: async () => ({ action: 'checked_in' }) };
+    });
+    await assert.rejects(submit('QA-1'), /Offline/);
+    await submit('QA-1');
+    await submit('QA-1');
+    assert.match(keys[0], /^[0-9a-f-]{36}$/);
+    assert.equal(keys[0], keys[1]);
+    assert.notEqual(keys[1], keys[2]);
+});

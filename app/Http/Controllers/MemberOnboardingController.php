@@ -73,7 +73,7 @@ class MemberOnboardingController extends Controller
                 $member->update(['member_id' => 'RFG-'.str_pad((string) $member->id, 6, '0', STR_PAD_LEFT)]);
             }
 
-            $createCoachRequest->handle($member, isset($data['preferred_coach']) ? (int) $data['preferred_coach'] : null);
+            $createCoachRequest->handle($member, isset($data['preferred_coach']) ? (int) $data['preferred_coach'] : null, $data['preferred_date'] ?? null);
 
             MembershipTransaction::pendingFor($member, 'registration', $data['membership_plan']);
             Notification::send(

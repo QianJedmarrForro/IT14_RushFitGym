@@ -16,7 +16,11 @@ class MemberPortalController extends Controller
 
         $member = $request->user()->load(['coach', 'latestCoachRequest.coach']);
 
-        return view('member.pass', ['member' => $member]);
+        $hasPass = $member->hasActiveMembership()
+            && filled($member->member_id)
+            && $member->membershipTransactions()->where('status', 'paid')->exists();
+
+        return view('member.pass', ['member' => $member, 'hasPass' => $hasPass]);
     }
 
     public function coach(Request $request): View|RedirectResponse
@@ -25,7 +29,11 @@ class MemberPortalController extends Controller
             return redirect()->route('member.onboarding.show');
         }
 
-        return view('member.coach', ['member' => $request->user()->load(['coach', 'latestCoachRequest.coach'])]);
+        $member = $request->user()->load(['coach', 'latestCoachRequest.coach']);
+        $shareContact = $member->coach?->role === 'coach'
+            && $member->coach->linkedMembers()->whereKey($member->id)->exists();
+
+        return view('member.coach', compact('member', 'shareContact'));
     }
 
     public function profile(Request $request): View|RedirectResponse

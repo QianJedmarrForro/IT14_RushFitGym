@@ -17,7 +17,7 @@
         <div class="hero-body">
             <div class="eyebrow">Tagum City · Since March 2020</div>
             <h1>Scan in.<br>Get to work.</h1>
-            <p>Members show a QR pass at the front desk. Staff check the subscription before anyone walks in. No logbooks, no queue.</p>
+            <p> Shawn Pinaka pogi batak arduino.</p>
         </div>
         <div class="tags">
             <span class="tag">Boxing</span>

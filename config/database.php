@@ -34,6 +34,7 @@ return [
 
         'sqlite' => [
             'driver' => 'sqlite',
+            'mask_bindings_in_exception_messages' => true,
             'url' => env('DB_URL'),
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
@@ -46,6 +47,7 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
+            'mask_bindings_in_exception_messages' => true,
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
@@ -59,9 +61,10 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' => extension_loaded('pdo_mysql') && ($ca = env('MYSQL_ATTR_SSL_CA')) ? [
+                Mysql::ATTR_SSL_CA => $ca,
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => true,
+            ] : [],
         ],
 
         'mariadb' => [

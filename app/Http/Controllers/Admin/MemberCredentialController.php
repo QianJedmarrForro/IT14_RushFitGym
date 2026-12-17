@@ -16,7 +16,7 @@ class MemberCredentialController extends Controller
         $password = Str::password(16);
         DB::transaction(function () use ($member, $password): void {
             $member->setRememberToken(Str::random(60));
-            $member->fill(['password' => $password, 'must_change_password' => true])->save();
+            $member->fill(['password' => $password, 'must_change_password' => true, 'temporary_password_expires_at' => now()->addDay()])->save();
             DB::table('sessions')->where('user_id', $member->id)->delete();
         });
 

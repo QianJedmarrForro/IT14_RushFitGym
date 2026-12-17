@@ -23,7 +23,7 @@ class MembershipTransactionFactory extends Factory
             'reference' => 'RFG-'.$this->faker->unique()->numerify('##########'),
             'type' => 'renewal',
             'membership_plan' => 'basic_monthly',
-            'amount' => 1200,
+            'amount' => fn () => MembershipTransaction::plans()['basic_monthly']['amount'],
             'duration_days' => 30,
             'payment_method' => 'cash',
             'status' => 'pending',

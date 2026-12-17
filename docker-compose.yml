@@ -1,11 +1,12 @@
 services:
   app:
-    image: rushfit-gym:local
+    image: ${RUSHFIT_IMAGE:-rushfit-gym:local}
     build:
       context: .
       dockerfile: Dockerfile
+      target: demo
     ports:
-      - "${RUSHFIT_PORT:-8000}:8000"
+      - "127.0.0.1:${RUSHFIT_PORT:-8000}:8000"
     volumes:
       - rushfit-storage:/var/www/html/storage
     environment:
@@ -35,7 +36,7 @@ services:
       MYSQL_PASSWORD: rushfit
       MYSQL_ROOT_PASSWORD: root
     ports:
-      - "${RUSHFIT_DB_PORT:-3307}:3306"
+      - "127.0.0.1:${RUSHFIT_DB_PORT:-3307}:3306"
     volumes:
       - rushfit-mysql:/var/lib/mysql
     healthcheck:

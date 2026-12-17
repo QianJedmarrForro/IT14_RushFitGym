@@ -38,7 +38,7 @@ class MembershipTransaction extends Model
         }
 
         return [
-            'basic_monthly' => ['label' => 'Basic Monthly', 'amount' => 1200, 'duration_days' => 30, 'image' => '/images/membership-plans/basic-monthly.png'],
+            'basic_monthly' => ['label' => 'Basic Monthly', 'amount' => '500.00', 'duration_days' => 30, 'image' => '/images/membership-plans/basic-monthly.png'],
             'quarterly_standard' => ['label' => 'Quarterly Standard', 'amount' => 3200, 'duration_days' => 90, 'image' => '/images/membership-plans/quarterly-standard.png'],
             'annual_vip' => ['label' => 'Annual VIP', 'amount' => 10800, 'duration_days' => 365, 'image' => '/images/membership-plans/annual-vip.png'],
         ];

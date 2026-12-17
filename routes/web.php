@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\CoachController as AdminCoachController;
 use App\Http\Controllers\Admin\CoachScheduleUpdateController;
+use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\MemberCredentialController;
 use App\Http\Controllers\Admin\MemberImportController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CoachCalendarNoteController;
 use App\Http\Controllers\CoachPortalController;
 use App\Http\Controllers\MemberAvailabilityController;
 use App\Http\Controllers\MemberOnboardingController;
@@ -23,9 +25,9 @@ use Illuminate\Support\Facades\Route;
 // Welcome, sign in, and sign up
 Route::view('/', 'welcome')->name('welcome');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:registration')->name('register.store');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::middleware('auth')->group(function () {
     Route::get('/notifications/poll', [NotificationController::class, 'poll'])->name('notifications.poll');
@@ -63,7 +65,7 @@ Route::prefix('admin')->middleware(['auth', 'role:staff'])->group(function () {
     Route::get('/plans', [AdminPlanController::class, 'index'])->name('admin.plans.index');
     Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('admin.plans.create');
     Route::post('/plans', [AdminPlanController::class, 'store'])->name('admin.plans.store');
-    Route::view('/contact', 'admin.contact')->name('admin.contact');
+    Route::match(['get', 'post'], '/contact', AdminContactController::class)->name('admin.contact');
     Route::get('/profile', [AdminProfileController::class, 'show'])->name('admin.profile.show');
     Route::put('/profile', [AdminProfileController::class, 'update'])->name('admin.profile.update');
     Route::get('/change-password', [AdminProfileController::class, 'editPassword'])->name('admin.password.edit');
@@ -76,6 +78,10 @@ Route::prefix('admin')->middleware(['auth', 'role:staff'])->group(function () {
 Route::prefix('coach')->middleware(['auth', 'role:coach'])->group(function () {
     Route::redirect('/', '/coach/home');
     Route::get('/home', [CoachPortalController::class, 'index'])->name('coach.home');
+    Route::get('/calendar/{date}/{member?}', [CoachCalendarNoteController::class, 'show'])
+        ->where('date', '[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}')->whereNumber('member')->name('coach.calendar.show');
+    Route::put('/calendar/{date}/{member}', [CoachCalendarNoteController::class, 'update'])
+        ->where('date', '[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}')->whereNumber('member')->name('coach.calendar.update');
     Route::get('/clients', [CoachPortalController::class, 'clients'])->name('coach.clients');
     Route::get('/approvals', [CoachPortalController::class, 'approvals'])->name('coach.approvals');
     Route::post('/approvals/{coachRequest}/approve', [CoachPortalController::class, 'approve'])->name('coach.approvals.approve');
@@ -83,7 +89,7 @@ Route::prefix('coach')->middleware(['auth', 'role:coach'])->group(function () {
     Route::get('/availability', [CoachPortalController::class, 'availability'])->name('coach.availability');
     Route::post('/availability', [CoachPortalController::class, 'updateAvailability'])->name('coach.availability.update');
     Route::redirect('/schedule', '/coach/availability');
-    Route::view('/contact', 'coach.contactmembers')->name('coach.contact');
+    Route::get('/contact', [CoachPortalController::class, 'contacts'])->name('coach.contact');
 });
 
 // Member pages

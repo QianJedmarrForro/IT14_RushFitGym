@@ -29,7 +29,11 @@ class ProfileController extends Controller
 
     public function updatePassword(UpdateAdminPasswordRequest $request): RedirectResponse
     {
-        $request->user()->update(['password' => $request->validated('password')]);
+        $request->user()->update([
+            'password' => $request->validated('password'), 'must_change_password' => false,
+            'temporary_password_expires_at' => null,
+        ]);
+        $request->session()->regenerate();
 
         return back()->with('status', 'Your password was changed successfully.');
     }

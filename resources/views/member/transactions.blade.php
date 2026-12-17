@@ -8,7 +8,7 @@
 
 <div class="member-page member-page-transactions">
 
-        <header class="page-head"><div><h1>Transactions</h1><p>See your payment history and renew your membership.</p></div><span class="expiry">{{ $member->membership_ends_at ? 'Valid until '.$member->membership_ends_at->format('M j, Y') : 'No active end date yet' }}</span></header>
+        <header class="page-head"><div><h1>Transactions</h1><p>See your payment history and renew your membership.</p></div><span class="expiry">{{ $member->membership_ends_at ? 'Valid until '.$member->membership_ends_at->copy()->timezone('Asia/Manila')->format('M j, Y g:i A') : 'No active end date yet' }}</span></header>
 
         @if(session('status'))<div class="flash">{{ session('status') }}</div>@endif
         @if($errors->any())<div class="errors">{{ $errors->first() }}</div>@endif
@@ -20,7 +20,7 @@
             @else
                 <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Date</th><th>Plan</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>
                     @foreach($transactions as $transaction)
-                        <tr><td><span class="ref">{{ $transaction->reference }}</span><span class="sub">{{ ucfirst($transaction->type) }}</span></td><td>{{ $transaction->submitted_at->format('M j, Y') }}</td><td>{{ $plans[$transaction->membership_plan]['label'] ?? $transaction->membership_plan }}</td><td>{{ strtoupper($transaction->payment_method) }}</td><td>₱{{ number_format((float)$transaction->amount, 2) }}</td><td><span class="pill pill-{{ $transaction->status }}">{{ $transaction->status }}</span></td></tr>
+                        <tr><td><span class="ref">{{ $transaction->reference }}</span><span class="sub">{{ ucfirst($transaction->type) }}</span></td><td>{{ $transaction->submitted_at->copy()->timezone('Asia/Manila')->format('M j, Y') }}</td><td>{{ $plans[$transaction->membership_plan]['label'] ?? $transaction->membership_plan }}</td><td>{{ strtoupper($transaction->payment_method) }}</td><td>₱{{ number_format((float)$transaction->amount, 2) }}</td><td><span class="pill pill-{{ $transaction->status }}">{{ $transaction->status }}</span></td></tr>
                     @endforeach
                 </tbody></table></div>
                 @if($transactions->hasPages())<nav class="pagination">@if($transactions->onFirstPage())<span></span>@else<a href="{{ $transactions->previousPageUrl() }}">← Previous</a>@endif @if($transactions->hasMorePages())<a href="{{ $transactions->nextPageUrl() }}">Next →</a>@endif</nav>@endif

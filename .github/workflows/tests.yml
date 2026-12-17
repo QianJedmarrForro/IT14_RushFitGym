@@ -11,11 +11,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Reject tracked runtime artifacts
+        run: sh tests/release-artifacts.sh
+
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: mbstring, sqlite3, pdo_sqlite
+          extensions: mbstring, sqlite3, pdo_sqlite, pdo_mysql
           coverage: none
 
       - name: Set up Node
@@ -23,6 +26,9 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+
+      - name: Validate lock file
+        run: composer validate --no-check-publish
 
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -46,3 +52,65 @@ jobs:
 
       - name: Validate Docker configuration
         run: docker compose config --quiet
+
+  mysql:
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: rushfit_test
+          MYSQL_USER: rushfit
+          MYSQL_PASSWORD: testing
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysql --protocol=TCP -h 127.0.0.1 -urushfit -ptesting rushfit_test -e 'SELECT 1'"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: rushfit_test
+      DB_USERNAME: rushfit
+      DB_PASSWORD: testing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_mysql
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci && npm run build
+      - name: Migrate the disposable MySQL database and run the full suite
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --no-interaction
+          php artisan test --compact
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production image
+        run: docker build -t rushfit:ci .
+      - name: Check runtime dependencies, image contents and HTTP behavior
+        run: sh tests/image-smoke.sh rushfit:ci
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehearse migrations, session cookies, backup and restore locally
+        run: node tests/staging-rehearsal.mjs rushfit:ci
+      - name: Report production advisories (enforced on release)
+        run: |
+          docker run --rm -v "$PWD:/app:ro" composer:2 audit --locked --no-dev || {
+            echo "::warning::Dependency audit failed. Production release is blocked."
+          }

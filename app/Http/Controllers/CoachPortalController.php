@@ -22,6 +22,15 @@ class CoachPortalController extends Controller
         return view('coach.dashboard', ['coach' => $coach, 'clients' => $this->activeClients($coach), 'pendingCount' => $coach->incomingCoachRequests()->where('status', 'pending')->count()]);
     }
 
+    public function contacts(Request $request): View
+    {
+        $clients = $request->user()->linkedMembers()
+            ->orderBy('name')->orderBy('id')
+            ->paginate(20, ['id', 'name', 'email', 'phone']);
+
+        return view('coach.contactmembers', compact('clients'));
+    }
+
     public function clients(Request $request): View
     {
         return view('coach.clients', ['coach' => $request->user(), 'clients' => $this->activeClients($request->user())]);
@@ -38,19 +47,23 @@ class CoachPortalController extends Controller
     public function approve(Request $request, CoachAssignmentRequest $coachRequest): RedirectResponse
     {
         abort_unless($coachRequest->coach_id === $request->user()->id, 403);
-        DB::transaction(function () use ($request, $coachRequest): void {
+        $message = DB::transaction(function () use ($request, $coachRequest): string {
             $locked = CoachAssignmentRequest::query()->lockForUpdate()->findOrFail($coachRequest->id);
-            if ($locked->status !== 'pending') return;
+            if ($locked->status !== 'pending') {
+                return "Coaching request already {$locked->status}.";
+            }
+
             $approvedAt = now();
             $locked->update(['status' => 'approved', 'responded_at' => $approvedAt, 'responded_by' => $request->user()->id]);
             $locked->member()->update(['coach_id' => $request->user()->id]);
             CoachAssignmentRequest::query()->where('member_id', $locked->member_id)->where('id', '!=', $locked->id)->where('status', 'pending')->update(['status' => 'declined', 'responded_at' => $approvedAt, 'responded_by' => $request->user()->id]);
             $approved = $approvedAt->timezone('Asia/Manila')->format('M j, Y \a\t g:i A');
             $locked->member->notify(new PortalAlert('Coach request approved', $request->user()->name.' approved your coaching request on '.$approved.'.', route('member.home', absolute: false)));
+
+            return $locked->member->approval_status === 'approved'
+                ? 'Coaching request approved. The member is now in your Clients list.'
+                : 'Coaching request approved. The member will appear in Clients after admin membership approval.';
         });
-        $message = $coachRequest->member->approval_status === 'approved'
-            ? 'Coaching request approved. The member is now in your Clients list.'
-            : 'Coaching request approved. The member will appear in Clients after admin membership approval.';
 
         return back()->with('status', $message);
     }
@@ -58,13 +71,19 @@ class CoachPortalController extends Controller
     public function decline(Request $request, CoachAssignmentRequest $coachRequest): RedirectResponse
     {
         abort_unless($coachRequest->coach_id === $request->user()->id, 403);
-        DB::transaction(function () use ($request, $coachRequest): void {
+        $message = DB::transaction(function () use ($request, $coachRequest): string {
             $locked = CoachAssignmentRequest::query()->lockForUpdate()->findOrFail($coachRequest->id);
-            if ($locked->status !== 'pending') return;
+            if ($locked->status !== 'pending') {
+                return "Coaching request already {$locked->status}.";
+            }
+
             $locked->update(['status' => 'declined', 'responded_at' => now(), 'responded_by' => $request->user()->id]);
             $locked->member->notify(new PortalAlert('Coach request declined', $request->user()->name.' could not accept your coaching request. Please contact the front desk.', route('member.home', absolute: false)));
+
+            return 'Coaching request declined.';
         });
-        return back()->with('status', 'Coaching request declined.');
+
+        return back()->with('status', $message);
     }
 
     public function availability(Request $request): View
@@ -88,6 +107,6 @@ class CoachPortalController extends Controller
     /** @return Collection<int, User> */
     private function activeClients(User $coach): Collection
     {
-        return User::query()->where('role', 'member')->where('coach_id', $coach->id)->where('approval_status', 'approved')->orderBy('name')->get();
+        return $coach->linkedMembers()->where('approval_status', 'approved')->orderBy('name')->get();
     }
 }

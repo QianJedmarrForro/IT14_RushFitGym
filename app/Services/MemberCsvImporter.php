@@ -65,6 +65,7 @@ class MemberCsvImporter
                     DB::transaction(function () use ($attributes, $password, $roster): void {
                         $member = User::create($attributes + [
                             'password' => $password, 'role' => 'member', 'must_change_password' => true,
+                            'temporary_password_expires_at' => now()->addDay(),
                         ]);
                         if (! $roster) {
                             $member->update(['member_id' => 'RFG-'.str_pad((string) $member->id, 6, '0', STR_PAD_LEFT)]);
