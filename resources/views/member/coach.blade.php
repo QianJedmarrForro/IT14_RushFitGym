@@ -34,7 +34,7 @@
             </section>
         @else
             <section class="card empty-state">
-                <div class="empty-icon" aria-hidden="true">👤</div>
+                <div class="empty-icon" aria-hidden="true">people</div>
                 @if ($member->coaching_preference === 'self_guided')
                     <h2>No coach requested</h2><p>You selected Self-Guided during onboarding. Your profile and membership portal remain available without a coach.</p>
                 @else
